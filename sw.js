@@ -1,8 +1,9 @@
 /* Service worker : appli disponible hors-ligne + cache des morceaux de carte */
-const SHELL = '3v-shell-v2';
+const SHELL = '3v-shell-v3';
 const TILES = '3v-tiles';
 const API = '3v-api';
-const FILES = ['./', 'index.html', 'style.css', 'lib.js', 'app.js', 'manifest.webmanifest',
+const DATA = '3v-donnees';
+const FILES = ['./', 'index.html', 'style.css', 'lib.js', 'filters.js', 'app.js', 'slope-worker.js', 'manifest.webmanifest',
   'vendor/maplibre-gl.js', 'vendor/maplibre-contour.js', 'vendor/maplibre-gl.css', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const TILE_HOSTS = ['data.geopf.fr', 's3.amazonaws.com', 'a.tile.opentopomap.org', 'b.tile.opentopomap.org', 'c.tile.opentopomap.org', 'protomaps.github.io'];
 const API_HOSTS = ['api.open-meteo.com', 'api.camptocamp.org'];
@@ -15,15 +16,40 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+// Réseau, mais sans attendre plus de « ms » : en montagne, une connexion faible ne doit pas bloquer l'ouverture
+function networkOr(req, cacheName, ms, key) {
+  return caches.open(cacheName).then(c => new Promise(resolve => {
+    let done = false;
+    const fromCache = () => c.match(key || req, { ignoreSearch: !key }).then(r => r || (key ? null : caches.match('index.html')));
+    const timer = setTimeout(() => fromCache().then(r => { if (r && !done) { done = true; resolve(r); } }), ms);
+    fetch(req).then(r => {
+      if (r.ok) c.put(key || req, r.clone());
+      if (!done) { done = true; clearTimeout(timer); resolve(r); }
+    }).catch(() => fromCache().then(r => { if (!done) { done = true; clearTimeout(timer); resolve(r || Response.error()); } }));
+  }));
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Fichiers de l'appli : réseau d'abord (pour les mises à jour), cache si hors-ligne
   if (url.origin === self.location.origin) {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(SHELL).then(c => c.put(req, copy)); return r; })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
+    // Données de la carte : chaque version a sa propre adresse (?v=...), donc on peut les servir directement depuis le téléphone
+    if (url.pathname.includes('/data/') && !url.pathname.endsWith('meta.json')) {
+      e.respondWith(caches.open(DATA).then(c => c.match(req.url).then(hit => hit || fetch(req).then(r => {
+        if (r.ok) {
+          c.put(req.url, r.clone());
+          // On efface les anciennes versions du même fichier
+          c.keys().then(ks => ks.forEach(k => { const u = new URL(k.url); if (u.pathname === url.pathname && u.search !== url.search) c.delete(k); }));
+        }
+        return r;
+      }))));
+      return;
+    }
+    if (url.pathname.endsWith('meta.json')) { e.respondWith(networkOr(req, DATA, 2500, url.origin + url.pathname)); return; }
+    // Fichiers de l'appli : réseau d'abord (pour les mises à jour), copie locale au bout de 3 s ou hors-ligne
+    e.respondWith(networkOr(req, SHELL, 3000));
     return;
   }
   // Morceaux de carte : cache d'abord

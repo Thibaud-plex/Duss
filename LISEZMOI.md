@@ -12,6 +12,21 @@ Application web pour le hors-piste aux 3 Vallées : carte en relief en 2D et 3D,
 
 L'adresse doit commencer par **https** : le GPS et le mode hors-ligne ne fonctionnent pas sans.
 
+### Les pistes et remontées (à faire une fois)
+
+Les pistes, remontées, sommets et itinéraires sont maintenant enregistrés dans des fichiers du dossier `data/`. L'appli n'a plus à les demander à OpenStreetMap à chaque lancement : ils s'affichent presque tout de suite.
+
+Ces fichiers sont créés par GitHub lui-même :
+
+1. Envoie aussi le dossier `.github` et le dossier `tools`. Sur ordinateur, active l'affichage des fichiers cachés pour voir `.github`.
+2. Dans le dépôt, va dans **Settings › Actions › General**. En bas, dans « Workflow permissions », choisis **Read and write permissions**, puis clique sur **Save**.
+3. Va dans l'onglet **Actions**, choisis **Mise à jour des pistes**, puis clique sur **Run workflow**.
+4. Après 1 à 3 minutes, un dossier `data` apparaît dans le dépôt. La mise à jour se refait ensuite toute seule le 1er de chaque mois.
+
+Tant que le dossier `data` n'existe pas, l'appli utilise l'ancienne méthode, plus lente : elle interroge OpenStreetMap directement.
+
+Si tu préfères le faire sur ton PC, installe Node.js, puis lance `node tools/build-data.mjs` dans le dossier de l'appli. Envoie ensuite le dossier `data` créé.
+
 ## 2. L'installer sur l'iPhone de ton frère
 
 1. Ouvre l'adresse dans **Safari**. Chrome sur iPhone ne permet pas l'installation.
@@ -28,7 +43,7 @@ L'adresse doit commencer par **https** : le GPS et le mode hors-ligne ne fonctio
 | Fond « Topo » | OpenTopoMap |
 | Plan IGN, photo aérienne, carte des pentes, traces hivernales | IGN (Géoplateforme) |
 | Noms des sommets | OpenStreetMap |
-| Pistes et remontées | OpenStreetMap |
+| Pistes et remontées | OpenStreetMap, figées chaque mois dans `data/` |
 | Itinéraires hors-piste et sorties récentes | Camptocamp (collaboratif) |
 | Météo | Open-Meteo, modèle AROME de Météo-France |
 | Risque avalanche | saisi à la main, ou automatique avec une clé gratuite Météo-France (Alertes › Réglage avancé) |
@@ -41,11 +56,12 @@ Si la carte des pentes de l'IGN ne répond pas, l'appli calcule elle-même les p
 - **Bandeau du haut** : le risque avalanche du jour (à saisir le matin) et la météo. Touche l'un ou l'autre pour le détail.
 - **Toucher n'importe où sur la carte** affiche l'altitude, la pente et l'orientation à cet endroit.
 - **Toucher une piste, une remontée ou un point orange** affiche sa fiche détaillée.
-- **Boutons de droite** : 3D ou à plat, choix du fond de carte et des calques, carte des pentes, ta position.
+- **Boutons de droite** : 3D ou à plat, choix du fond de carte et des calques, **Filtres**, carte des pentes, ta position.
+- **Filtres** : choisir les secteurs, les couleurs de pistes, les types de remontées, les tracés hors-piste, la difficulté maximale des itinéraires (curseur), le nombre de sommets affichés (curseur) et l'opacité de la carte des pentes (curseur). Trois raccourcis : « Tout », « Épuré » et « Hors-piste ». Le bouton Filtres devient foncé quand une partie de la carte est masquée.
 - **Bouton rouge SOS** : appel au 112 et envoi de ta position.
 
 ## 5. Pour modifier
 
 - Les prix sont dans `app.js`, en haut du fichier (bloc `PRICES`).
 - Les textes sur la faune et la flore sont dans `lib.js`, dans la fonction `nature`.
-- Après chaque modification, change `3v-shell-v1` en `3v-shell-v2` dans `sw.js`, pour que les iPhone récupèrent la nouvelle version.
+- Après chaque modification, augmente le numéro de `3v-shell-v3` (en `3v-shell-v4`, etc.) dans `sw.js`, pour que les iPhone récupèrent la nouvelle version.

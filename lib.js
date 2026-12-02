@@ -413,6 +413,56 @@
     return 'belleville';
   };
   L.SECTOR_LABEL = { courchevel: 'Courchevel / La Tania', meribel: 'Méribel', valthorens: 'Val Thorens', orelle: 'Orelle', belleville: 'Les Menuires / Saint-Martin' };
+  L.SECTORS = ['courchevel', 'meribel', 'belleville', 'valthorens', 'orelle'];
+
+  // ---------- Groupes servant aux filtres
+  // Couleur de piste (code français)
+  L.diffGroup = d => ({ novice: 'verte', easy: 'verte', intermediate: 'bleue', advanced: 'rouge', expert: 'noire' }[d] || 'autre');
+  // Famille de remontée
+  L.LIFT_GROUP = {
+    cable_car: 'grosse', gondola: 'grosse', mixed_lift: 'grosse', funicular: 'grosse',
+    chair_lift: 'siege',
+    drag_lift: 'teleski', 't-bar': 'teleski', 'j-bar': 'teleski', platter: 'teleski', rope_tow: 'teleski',
+    magic_carpet: 'debutant'
+  };
+  L.liftGroup = t => L.LIFT_GROUP[t] || 'grosse';
+  // Cotation ski Camptocamp « 3.2 » -> 3.2 (null si absente)
+  L.ratingNum = r => { const m = /^(\d)(?:\.(\d))?/.exec(String(r || '')); return m ? +(m[1] + '.' + (m[2] || '0')) : null; };
+
+  // Arrondit les coordonnées (5 décimales ≈ 1 m) pour alléger les fichiers
+  const r5 = v => Math.round(v * 1e5) / 1e5;
+  L.roundCoords = function (c) { return typeof c[0] === 'number' ? [r5(c[0]), r5(c[1])] : c.map(L.roundCoords); };
+  const mid = c => c[Math.floor(c.length / 2)];
+
+  // Ajoute à chaque objet ce qu'il faut pour filtrer sur la carte (secteur, groupe, rang des sommets)
+  L.enrich = function (d, ring) {
+    for (const f of d.pistes.features.concat(d.freeride.features)) {
+      const m = mid(f.geometry.coordinates);
+      f.properties.sector = L.sector(m[0], m[1]);
+      f.properties.dgroup = L.diffGroup(f.properties.difficulty);
+    }
+    for (const f of d.lifts.features) {
+      const m = mid(f.geometry.coordinates);
+      f.properties.sector = L.sector(m[0], m[1]);
+      f.properties.lgroup = L.liftGroup(f.properties.liftType);
+    }
+    // Sommets : on garde les 30 plus hauts, espacés d'au moins 2,5 km, et on les numérote (1 = le plus haut)
+    const picked = L.pickPeaks(d.peaks.features, ring || null, 30, 2500);
+    picked.forEach((f, i) => { f.properties.rank = i + 1; });
+    d.peaks = { type: 'FeatureCollection', features: picked };
+    for (const k of ['pistes', 'lifts', 'freeride', 'peaks'])
+      for (const f of d[k].features) f.geometry.coordinates = L.roundCoords(f.geometry.coordinates);
+    return d;
+  };
+  L.enrichRoutes = function (fc) {
+    for (const f of fc.features) {
+      const c = f.geometry.coordinates;
+      f.properties.sector = L.sector(c[0], c[1]);
+      f.properties.rating = L.ratingNum(f.properties.ski_rating);
+      f.geometry.coordinates = L.roundCoords(c);
+    }
+    return fc;
+  };
 
   // ---------- Message de partage de position
   L.positionMessage = function (pos, who, when) {
