@@ -381,3 +381,9 @@ h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 .dsos { background: var(--sheen), rgba(255,255,255,.72); color: var(--red); border: 1px solid rgba(227,38,27,.32); box-shadow: var(--rim), 0 4px 16px rgba(227,38,27,.14); }
 .dsos > span:first-child { background: var(--red); color: #fff; }
 .dsos small { color: var(--ink); opacity: .6; }
+
+/* Les ronds d'icônes gardent toujours leur taille : c'est le texte qui passe à la ligne */
+.opt .i, .sosico, .dnav button > span:first-child, .dsos > span:first-child, .ctl .i, .pback, .close, .dclose { flex: none; aspect-ratio: 1 / 1; }
+.ctl .i { aspect-ratio: auto; }
+.opt > span:last-child, .dnav button > span:last-child, .dsos > span:last-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .opt .i { width: 40px; height: 40px; } .opt { gap: 8px; padding: 8px 10px; } }
