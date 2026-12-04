@@ -1276,6 +1276,74 @@
     }
   }
 
+  // ------------------------------------------------------------------ Curseur de détail (3 niveaux)
+  // 3 = tout (Topo IGN, pentes, tous les filtres, 3D) · 2 = affichage normal · 1 = l'essentiel, en 2D
+  const LEVELS = {
+    3: { base: 'topo', slopes: true, d3: true, contours: true, traces: true, label: 'Niveau 3 : tout afficher' },
+    2: { base: 'topo', slopes: false, d3: true, contours: true, traces: false, label: 'Niveau 2 : affichage normal' },
+    1: { base: 'relief', slopes: false, d3: false, contours: false, traces: false, label: 'Niveau 1 : l’essentiel, en 2D' }
+  };
+  function setLevel(n, quiet) {
+    const c = LEVELS[n]; if (!c || !state.map) return;
+    state.level = n; store.set('level', n);
+    setBase(c.base);
+    setSlopes(c.slopes);
+    setLayer('contours', c.contours);
+    setLayer('traces', c.traces);
+    // Filtres : on garde les secteurs choisis, le reste suit le niveau
+    const f = state.filters, sectors = f.sectors.slice();
+    if (n === 3) F.PRESETS.tout.apply(f);
+    else if (n === 2) Object.assign(f, F.defaults());
+    else { F.PRESETS.epure.apply(f); f.peaks = 4; }
+    f.sectors = sectors;
+    applyFilters();
+    if (state.is3d !== c.d3) set3D(c.d3, false);
+    if (state.selected === 'filters' && !$('#sheet').classList.contains('hidden')) openFilters();
+    updateLevelUI();
+    if (!quiet) toast(c.label, 1800);
+  }
+  function updateLevelUI(frac) {
+    const n = state.level || 2;
+    const pos = frac != null ? frac : (3 - n) / 2; // 0 = en haut (niveau 3), 1 = en bas (niveau 1)
+    $('#dlThumb').style.top = (pos * 100) + '%';
+    $('#dlNum').textContent = frac != null ? Math.round(3 - frac * 2) : n;
+    document.querySelectorAll('.dl-stop').forEach(b => b.classList.toggle('on', +b.dataset.lv === n));
+    const d = $('#detail'); d.setAttribute('aria-valuenow', n); d.setAttribute('aria-valuetext', LEVELS[n].label);
+  }
+  function setupLevel() {
+    state.level = store.get('level', null);
+    updateLevelUI();
+    const track = $('#dlTrack'), thumb = $('#dlThumb');
+    const fracAt = y => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (y - r.top) / r.height)); };
+    let drag = null;
+    const start = e => {
+      drag = { id: e.pointerId, moved: false };
+      track.setPointerCapture(e.pointerId);
+      thumb.classList.add('drag');
+      e.preventDefault();
+    };
+    track.addEventListener('pointerdown', start);
+    track.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.moved = true;
+      updateLevelUI(fracAt(e.clientY));
+    });
+    const end = e => {
+      if (!drag) return;
+      thumb.classList.remove('drag');
+      const n = Math.round(3 - fracAt(e.clientY) * 2);
+      drag = null;
+      if (n !== state.level) setLevel(n); else updateLevelUI();
+    };
+    track.addEventListener('pointerup', end);
+    track.addEventListener('pointercancel', () => { drag = null; thumb.classList.remove('drag'); updateLevelUI(); });
+    $('#detail').addEventListener('keydown', e => {
+      const n = state.level || 2;
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowRight') && n < 3) { setLevel(n + 1); e.preventDefault(); }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowLeft') && n > 1) { setLevel(n - 1); e.preventDefault(); }
+    });
+  }
+
   // ------------------------------------------------------------------ Volet latéral
   function openDrawer() {
     closeSheet();
@@ -1362,6 +1430,7 @@
     setupControls();
     $('#sheetClose').onclick = closeSheet;
     window.I3V.fill();
+    setupLevel();
     $('#logoBtn').onclick = () => $('#drawer').classList.contains('open') ? closeDrawer() : openDrawer();
     $('#drawerClose').onclick = closeDrawer;
     $('#drawerShade').onclick = closeDrawer;

@@ -387,3 +387,27 @@ h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 .ctl .i { aspect-ratio: auto; }
 .opt > span:last-child, .dnav button > span:last-child, .dsos > span:last-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 @media (max-width: 420px) { .opt .i { width: 40px; height: 40px; } .opt { gap: 8px; padding: 8px 10px; } }
+
+/* ================================================================
+   Curseur de détail : barre fine verticale à droite, au-dessus de 3D / Moi / plein écran
+   ================================================================ */
+#detail { position: absolute; z-index: 6; right: 10px; width: 46px;
+  bottom: calc(var(--tab-h) + var(--safe-b) + 44px + 154px + 14px);
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0;
+  border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge); box-shadow: var(--rim), var(--glass-shadow); touch-action: none; }
+#detail:focus-visible { outline: 3px solid var(--sel); outline-offset: 2px; }
+.dl-end { font-size: 17px; font-weight: 600; line-height: 1; color: var(--muted); }
+.dl-track { position: relative; width: 44px; height: clamp(96px, 16vh, 136px); cursor: pointer; }
+.dl-track::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 4px;
+  background: linear-gradient(180deg, var(--sel), rgba(10,124,255,.25)); opacity: .55; }
+.dl-stop { position: absolute; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; padding: 0; border-radius: 50%;
+  border: 0; background: rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(16,26,38,.18); }
+.dl-stop[data-lv="3"] { top: 0; } .dl-stop[data-lv="2"] { top: 50%; } .dl-stop[data-lv="1"] { top: 100%; }
+.dl-stop::after { content: ""; position: absolute; inset: -12px; } /* zone de toucher plus large */
+.dl-thumb { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--sel); pointer-events: none;
+  background: rgba(255,255,255,.95); box-shadow: var(--rim), 0 0 0 1px rgba(10,124,255,.30), 0 3px 10px rgba(16,26,38,.22);
+  transition: top .18s ease; }
+.dl-thumb.drag { transition: none; transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .dl-thumb { transition: none; } }

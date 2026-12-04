@@ -36,6 +36,18 @@
   </button>
 </header>
 
+<!-- Curseur de détail : 3 niveaux, du plus complet (haut) au plus épuré (bas) -->
+<div id="detail" role="slider" tabindex="0" aria-label="Quantité d'informations sur la carte" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2" aria-valuetext="Niveau 2">
+  <span class="dl-end" aria-hidden="true">+</span>
+  <div class="dl-track" id="dlTrack">
+    <button class="dl-stop" data-lv="3" aria-label="Niveau 3 : tout afficher"></button>
+    <button class="dl-stop" data-lv="2" aria-label="Niveau 2 : affichage normal"></button>
+    <button class="dl-stop" data-lv="1" aria-label="Niveau 1 : l'essentiel"></button>
+    <div class="dl-thumb" id="dlThumb"><span id="dlNum">2</span></div>
+  </div>
+  <span class="dl-end" aria-hidden="true">−</span>
+</div>
+
 <!-- Coin bas droit de la carte : 3D, ma position, plein écran (restent visibles en plein écran) -->
 <div id="mapMini">
   <button id="btn3d" class="mini on" aria-label="Vue 3D ou à plat"><span id="lbl3d">3D</span></button>
