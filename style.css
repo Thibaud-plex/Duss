@@ -10,7 +10,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 input, textarea { -webkit-user-select: text; user-select: text; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
-#map { position: absolute; inset: 0; bottom: calc(var(--tab-h) + var(--safe-b)); }
+#map { position: absolute; inset: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:active { transform: scale(.97); }
 .hidden { display: none !important; }
@@ -18,7 +18,7 @@ button:active { transform: scale(.97); }
 .small { font-size: 14px; }
 
 /* ---------- Bandeau d'état */
-#status { position: absolute; top: calc(var(--safe-t) + 8px); left: 8px; right: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 5; }
+#status { position: absolute; top: calc(var(--safe-t) + 8px); left: 8px; right: 8px; display: grid; grid-template-columns: 58px minmax(0,1fr) minmax(0,1fr); gap: 8px; z-index: 5; }
 .tile { min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 8px 10px; border: 0; border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 3px 14px rgba(0,0,0,.22); text-align: left; }
 .tile .big { flex: 0 0 50px; height: 50px; border-radius: 12px; display: grid; place-items: center; font-size: 28px; font-weight: 900; background: #e3e8ee; }
 .tile .lbl { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
@@ -26,11 +26,7 @@ button:active { transform: scale(.97); }
 .tile .lbl small { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Gros boutons carte */
-#mapControls { position: absolute; top: calc(var(--safe-t) + 84px); right: 8px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
-.ctl { width: 68px; height: 66px; border-radius: 16px; border: 0; background: rgba(255,255,255,.96); box-shadow: 0 3px 14px rgba(0,0,0,.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-weight: 800; font-size: 13px; color: var(--ink); }
-.ctl .i { font-size: 24px; line-height: 1; }
-.ctl.on { background: var(--ink); color: #fff; }
-.legend { position: absolute; right: 84px; top: calc(var(--safe-t) + 84px); z-index: 5; background: rgba(255,255,255,.96); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; box-shadow: 0 3px 14px rgba(0,0,0,.2); }
+.legend { position: absolute; right: 8px; top: calc(var(--safe-t) + 84px); z-index: 5; background: rgba(255,255,255,.96); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; box-shadow: 0 3px 14px rgba(0,0,0,.2); }
 .legend i { display: inline-block; width: 18px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
 .hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-h) + var(--safe-b) + 12px); margin: 0; z-index: 4; background: rgba(16,26,38,.78); color: #fff; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; white-space: nowrap; pointer-events: none; transition: opacity .6s; }
 
@@ -42,11 +38,6 @@ button:active { transform: scale(.97); }
 .peak .tri { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid rgba(255,255,255,.93); }
 
 /* ---------- Barre du bas */
-#tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tab-h) + var(--safe-b)); padding: 6px 6px calc(var(--safe-b) + 6px); display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr; gap: 6px; background: #fff; border-top: 1px solid var(--line); z-index: 20; }
-#tabbar button { border: 0; border-radius: 14px; background: #eef1f5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; font-weight: 800; color: var(--ink); }
-#tabbar .ico { font-size: 26px; line-height: 1; }
-#tabbar button.active { background: var(--ink); color: #fff; }
-#tabbar button.sos { background: var(--danger); color: #fff; font-size: 16px; }
 
 /* ---------- Fiche */
 .sheet { position: absolute; left: 0; right: 0; bottom: calc(var(--tab-h) + var(--safe-b)); max-height: 58vh; overflow-y: auto; background: #fff; border-radius: 22px 22px 0 0; padding: 16px 16px 20px; z-index: 10; box-shadow: 0 -6px 28px rgba(0,0,0,.28); -webkit-overflow-scrolling: touch; }
@@ -87,11 +78,11 @@ a { color: var(--accent); }
 .sheet h3.sec { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 0 2px; }
 
 /* ---------- Panneaux */
-.panel { position: fixed; inset: 0; bottom: calc(var(--tab-h) + var(--safe-b)); background: #eef1f5; z-index: 15; display: flex; flex-direction: column; }
+.panel { position: fixed; inset: 0; background: #eef1f5; z-index: 30; display: flex; flex-direction: column; }
 .panel > header { padding: calc(var(--safe-t) + 14px) 16px 12px; background: #fff; border-bottom: 1px solid var(--line); }
 .panel > header h2 { margin: 0; font-size: 22px; }
 .panel-body { flex: 1; overflow-y: auto; padding: 12px 12px 20px; -webkit-overflow-scrolling: touch; }
-.back { border: 0; min-height: 62px; background: var(--ink); color: #fff; font-weight: 800; font-size: 18px; }
+.back { border: 0; min-height: calc(62px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--ink); color: #fff; font-weight: 800; font-size: 18px; }
 .card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
 .card h3 { margin: 0 0 10px; font-size: 18px; }
 .now { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
@@ -137,9 +128,6 @@ details summary { min-height: 44px; display: flex; align-items: center; font-siz
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:empty { display: none; }
 
 /* ---------- Filtres : pastilles et curseurs (cibles larges, utilisables avec des gants) */
-.ctl .i { font-size: 22px; }
-#mapControls { gap: 6px; }
-#mapControls .ctl { height: 60px; }
 .fcount { margin: 0 0 8px; font-weight: 700; color: var(--muted); font-size: 15px; }
 .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 12px; }
 .presets .opt { min-height: 60px; font-size: 15px; padding: 6px 10px; }
@@ -152,4 +140,79 @@ details summary { min-height: 44px; display: flex; align-items: center; font-siz
 .frange span { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
 .frange b { white-space: nowrap; }
 .frange input[type=range] { width: 100%; height: 44px; margin: 4px 0 0; accent-color: var(--ink); }
-@media (max-height: 700px) { #mapControls .ctl { height: 54px; } }
+
+/* ================================================================
+   Barre du bas translucide, volet latéral, plein écran, icônes
+   ================================================================ */
+.ic { display: block; flex: none; }
+.btn .ic, .opt .ic { display: inline-block; vertical-align: -5px; }
+.btn .ic { margin-right: 4px; }
+.sheet h2 .ic, .panel > header h2 .ic { display: inline-block; vertical-align: -4px; margin-right: 8px; }
+
+/* Logo (ouvre le volet) */
+.tile.logo { justify-content: center; padding: 0; }
+.tile.logo img { width: 46px; height: 46px; border-radius: 12px; display: block; }
+
+/* Barre du bas : réglages de la carte */
+#toolbar { position: fixed; left: 8px; right: 8px; bottom: calc(var(--safe-b) + 8px); height: calc(var(--tab-h) - 14px); padding: 5px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; z-index: 20;
+  background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.7); border-radius: 22px; box-shadow: 0 6px 24px rgba(16,26,38,.22); }
+.ctl { min-width: 0; border: 0; border-radius: 16px; background: transparent; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 700; font-size: 12.5px; }
+.ctl .i .ic { width: 26px; height: 26px; }
+.ctl.on { background: rgba(16,26,38,.9); color: #fff; }
+.ctl span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* La carte passe sous la barre (translucide) : ses mentions restent visibles au-dessus */
+.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { bottom: calc(var(--tab-h) + var(--safe-b)); transition: bottom .2s; }
+.sheet { bottom: calc(var(--tab-h) + var(--safe-b) + 2px); }
+
+/* Volet latéral */
+#drawerShade { position: fixed; inset: 0; z-index: 34; background: rgba(10,16,24,.28); }
+#drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(320px, 84vw); z-index: 35; display: flex; flex-direction: column; gap: 10px;
+  padding: calc(var(--safe-t) + 14px) 12px calc(var(--safe-b) + 14px);
+  background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border-right: 1px solid rgba(255,255,255,.7); box-shadow: 8px 0 32px rgba(16,26,38,.25);
+  transform: translateX(-105%); transition: transform .26s ease; visibility: hidden; }
+#drawer.open { transform: none; visibility: visible; }
+.dhead { display: flex; align-items: center; gap: 12px; padding: 0 4px 8px; }
+.dhead img { width: 48px; height: 48px; border-radius: 12px; }
+.dhead b { display: block; font-size: 19px; }
+.dhead small { color: var(--muted); font-size: 13px; font-weight: 600; }
+.dclose { margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(16,26,38,.08); display: grid; place-items: center; }
+.dnav { display: flex; flex-direction: column; gap: 8px; }
+.dnav button, .dsos { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 10px 14px; border: 0; border-radius: 16px; text-align: left; font-weight: 800; font-size: 18px; }
+.dnav button { background: rgba(255,255,255,.7); color: var(--ink); }
+.dnav button small, .dsos small { display: block; font-size: 13px; font-weight: 600; opacity: .75; }
+.dnav .ic { width: 28px; height: 28px; }
+.dsos { margin-top: auto; background: var(--danger); color: #fff; font-size: 22px; box-shadow: 0 4px 16px rgba(227,38,27,.4); }
+
+/* En-têtes des panneaux : bouton retour */
+.panel > header { display: flex; align-items: center; gap: 8px; }
+.pback { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: #eef1f5; display: grid; place-items: center; }
+
+/* Plein écran */
+.mini { position: absolute; z-index: 6; width: 42px; height: 42px; border: 0; border-radius: 12px; display: grid; place-items: center; color: var(--ink);
+  background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 2px 10px rgba(16,26,38,.2); }
+#btnFull { right: 10px; bottom: calc(var(--tab-h) + var(--safe-b) + 40px); }
+#btnExitFull { display: none; top: calc(var(--safe-t) + 10px); right: 10px; width: 48px; height: 48px; border-radius: 50%; }
+body.fs #status, body.fs #toolbar, body.fs #btnFull, body.fs #hint, body.fs #sheet { display: none !important; }
+body.fs #btnExitFull { display: grid; }
+body.fs .legend { top: calc(var(--safe-t) + 68px); }
+body.fs .maplibregl-ctrl-bottom-left, body.fs .maplibregl-ctrl-bottom-right { bottom: var(--safe-b); }
+
+@media (prefers-reduced-motion: reduce) { #drawer { transition: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #toolbar, #drawer, .mini { background: rgba(255,255,255,.95); }
+}
+
+/* Bandeau du haut plus compact (le logo prend une place) */
+#status .tile:not(.logo) { gap: 8px; padding: 8px; }
+#status .tile .big { flex-basis: 42px; height: 42px; font-size: 24px; border-radius: 10px; }
+#status .tile .lbl b { font-size: 15px; }
+#status .tile .lbl small { font-size: 12.5px; }
+.tile.logo img { width: 42px; height: 42px; }
+/* Le bouton de géolocalisation de la carte est piloté par « Moi » : on masque son doublon */
+.maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate) { position: absolute; width: 0; height: 0; overflow: hidden; box-shadow: none; }
+.maplibregl-ctrl-attrib-button { background-repeat: no-repeat; background-position: center top; }
+.card h3 .ic, .block h3 .ic { display: inline-block; vertical-align: -4px; margin-right: 6px; }

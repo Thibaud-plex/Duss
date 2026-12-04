@@ -18,8 +18,11 @@
 <body>
 <div id="map" aria-label="Carte en relief des 3 Vallées"></div>
 
-<!-- Bandeau d'état : les 2 infos vitales, lisibles d'un coup d'œil -->
+<!-- Bandeau d'état : logo (ouvre le menu) + les 2 infos vitales -->
 <header id="status">
+  <button id="logoBtn" class="tile logo" aria-label="Ouvrir le menu" aria-controls="drawer" aria-expanded="false">
+    <img src="icons/icon-192.png" alt="">
+  </button>
   <button id="riskTile" class="tile" aria-label="Risque avalanche">
     <span class="big" id="riskNum">?</span>
     <span class="lbl"><b id="riskName">Avalanche</b><small id="riskSub">saisir le niveau</small></span>
@@ -30,14 +33,9 @@
   </button>
 </header>
 
-<!-- Gros boutons de carte (utilisables avec des gants) -->
-<div id="mapControls">
-  <button id="btn3d" class="ctl on"><span class="i">⛰️</span><span id="lbl3d">3D</span></button>
-  <button id="btnLayers" class="ctl"><span class="i">🗂️</span><span id="lblBase">Relief</span></button>
-  <button id="btnFilters" class="ctl"><span class="i">🎚️</span><span>Filtres</span></button>
-  <button id="btnSlopes" class="ctl"><span class="i">📐</span><span>Pentes</span></button>
-  <button id="btnLocate" class="ctl"><span class="i">◎</span><span>Moi</span></button>
-</div>
+<!-- Plein écran : bouton discret en bas à droite, croix pour sortir -->
+<button id="btnFull" class="mini" aria-label="Carte en plein écran"><span data-ico="expand" data-size="20"></span></button>
+<button id="btnExitFull" class="mini exit" aria-label="Quitter le plein écran"><span data-ico="close" data-size="22"></span></button>
 <div id="slopeLegend" class="legend hidden">
   <span><i style="background:#f2e600"></i>30°</span><span><i style="background:#ff8c00"></i>35°</span><span><i style="background:#e3001b"></i>40°</span><span><i style="background:#b0369f"></i>45°+</span>
 </div>
@@ -51,38 +49,57 @@
 
 <!-- Panneaux plein écran -->
 <section id="panel-meteo" class="panel hidden">
-  <header><h2>🌨️ Météo — 5 heures</h2></header>
+  <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2>🌨️ Météo — 5 heures</h2></header>
   <div class="panel-body" id="meteoBody"></div>
   <button class="back" data-close>← Retour à la carte</button>
 </section>
 <section id="panel-alertes" class="panel hidden">
-  <header><h2>⚠️ Alertes et sécurité</h2></header>
+  <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2 id="alertesTitle"><span data-ico="alert"></span>Alertes</h2></header>
   <div class="panel-body" id="alertesBody"></div>
   <button class="back" data-close>← Retour à la carte</button>
 </section>
 <section id="panel-forfaits" class="panel hidden">
-  <header><h2>🎟️ Forfaits</h2></header>
+  <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2><span data-ico="ticket"></span>Forfaits</h2></header>
   <div class="panel-body" id="forfaitsBody"></div>
   <button class="back" data-close>← Retour à la carte</button>
 </section>
 <section id="panel-position" class="panel hidden">
-  <header><h2>📍 SOS et position</h2></header>
+  <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2><span data-ico="sos"></span>SOS et position</h2></header>
   <div class="panel-body" id="positionBody"></div>
   <button class="back" data-close>← Retour à la carte</button>
 </section>
 
-<nav id="tabbar">
-  <button data-tab="meteo"><span class="ico">🌨️</span>Météo</button>
-  <button data-tab="alertes"><span class="ico">⚠️</span>Alertes</button>
-  <button data-tab="forfaits"><span class="ico">🎟️</span>Forfaits</button>
-  <button data-tab="position" class="sos"><span class="ico">🆘</span>SOS</button>
+<!-- Barre du bas : réglages de la carte -->
+<nav id="toolbar" aria-label="Affichage de la carte">
+  <button id="btn3d" class="ctl on"><span class="i" data-ico="cube"></span><span id="lbl3d">3D</span></button>
+  <button id="btnLayers" class="ctl"><span class="i" data-ico="layers"></span><span id="lblBase">Relief</span></button>
+  <button id="btnFilters" class="ctl"><span class="i" data-ico="sliders"></span><span>Filtres</span></button>
+  <button id="btnSlopes" class="ctl"><span class="i" data-ico="slope"></span><span>Pentes</span></button>
+  <button id="btnLocate" class="ctl"><span class="i" data-ico="locate"></span><span>Moi</span></button>
 </nav>
+
+<!-- Volet latéral (s'ouvre avec le logo) -->
+<div id="drawerShade" class="hidden"></div>
+<aside id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="dhead">
+    <img src="icons/icon-192.png" alt="">
+    <div><b>3V Sécurité</b><small>Les 3 Vallées</small></div>
+    <button id="drawerClose" class="dclose" aria-label="Fermer le menu"><span data-ico="close" data-size="22"></span></button>
+  </div>
+  <nav class="dnav">
+    <button data-go="alertes"><span data-ico="alert"></span><span>Alertes<small>vent, neige, visibilité, sorties récentes</small></span></button>
+    <button data-go="avalanches"><span data-ico="avalanche"></span><span>Avalanches<small>niveau du jour, bulletin officiel</small></span></button>
+    <button data-go="forfaits"><span data-ico="ticket"></span><span>Forfaits<small>prix publics de la saison</small></span></button>
+  </nav>
+  <button class="dsos" data-go="position"><span data-ico="sos" data-size="28"></span><span>SOS<small>112 et ma position</small></span></button>
+</aside>
 
 <div id="toast" class="toast hidden"></div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modalCard"></div></div>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/maplibre-contour.js"></script>
+<script src="icons.js"></script>
 <script src="lib.js"></script>
 <script src="filters.js"></script>
 <script src="app.js"></script>

@@ -25,6 +25,13 @@ Ces fichiers sont créés par GitHub lui-même :
 
 Tant que le dossier `data` n'existe pas, l'appli utilise l'ancienne méthode, plus lente : elle interroge OpenStreetMap directement.
 
+**Si l'action échoue** (croix rouge, message « Aucun serveur OpenStreetMap n'a répondu ») : les serveurs publics d'OpenStreetMap refusent parfois les demandes venant de GitHub. Relance-la plus tard, ou bien :
+1. ouvre cette adresse (le site overpass turbo, avec la demande déjà écrite), clique sur **Exécuter**, attends la fin, puis **Exporter** et télécharge les **données brutes** :
+   https://overpass-turbo.eu/?Q=%5Bout%3Ajson%5D%5Btimeout%3A90%5D%3B(way%5B%22piste%3Atype%22%3D%22downhill%22%5D(45.19%2C6.43%2C45.47%2C6.72)%3Bway%5B%22aerialway%22%5D%5B%22aerialway%22!~%22zip_line%7Cpylon%7Cstation%7Cgoods%22%5D(45.19%2C6.43%2C45.47%2C6.72)%3Bway%5B%22piste%3Atype%22%3D%22skitour%22%5D(45.19%2C6.43%2C45.47%2C6.72)%3Bnode%5B%22natural%22%3D%22peak%22%5D%5B%22name%22%5D(45.19%2C6.43%2C45.47%2C6.72)%3B)%3Bout%20tags%20geom%3B
+2. renomme le fichier téléchargé en `overpass.json` ;
+3. envoie-le dans le dossier `tools` du dépôt (Add file › Upload files, en étant dans le dossier `tools`) ;
+4. relance l'action : elle utilisera ce fichier au lieu d'interroger les serveurs.
+
 Si tu préfères le faire sur ton PC, installe Node.js, puis lance `node tools/build-data.mjs` dans le dossier de l'appli. Envoie ensuite le dossier `data` créé.
 
 ## 2. L'installer sur l'iPhone de ton frère
@@ -53,12 +60,14 @@ Si la carte des pentes de l'IGN ne répond pas, l'appli calcule elle-même les p
 
 ## 4. Utilisation sur les pistes
 
-- **Bandeau du haut** : le risque avalanche du jour (à saisir le matin) et la météo. Touche l'un ou l'autre pour le détail.
+- **Bandeau du haut** : le logo (ouvre le menu), le risque avalanche du jour (à saisir le matin) et la météo. La météo détaillée s'ouvre uniquement en touchant la prévision, en haut à droite.
+- **Menu (logo)** : volet translucide à gauche avec Alertes, Avalanches, Forfaits et, tout en bas, SOS en rouge.
 - **Toucher n'importe où sur la carte** affiche l'altitude, la pente et l'orientation à cet endroit.
 - **Toucher une piste, une remontée ou un point orange** affiche sa fiche détaillée.
-- **Boutons de droite** : 3D ou à plat, choix du fond de carte et des calques, **Filtres**, carte des pentes, ta position.
+- **Barre du bas** : 3D ou à plat, choix du fond de carte et des calques, **Filtres**, carte des pentes, ta position.
+- **Plein écran** : le petit bouton en bas à droite de la carte n'affiche plus que la carte (et passe en vrai plein écran si le navigateur l'autorise). La croix en haut à droite permet d'en sortir.
 - **Filtres** : choisir les secteurs, les couleurs de pistes, les types de remontées, les tracés hors-piste, la difficulté maximale des itinéraires (curseur), le nombre de sommets affichés (curseur) et l'opacité de la carte des pentes (curseur). Trois raccourcis : « Tout », « Épuré » et « Hors-piste ». Le bouton Filtres devient foncé quand une partie de la carte est masquée.
-- **Bouton rouge SOS** : appel au 112 et envoi de ta position.
+- **SOS** (en bas du menu) : appel au 112 et envoi de ta position.
 
 ## 5. Pour modifier
 

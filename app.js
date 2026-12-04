@@ -525,7 +525,7 @@
       ? `<div class="note ${s >= 35 ? 'red' : ''}"><b>Pente de ${s}°</b> : ${s >= 35 ? 'c’est la zone où partent le plus d’avalanches.' : 'une avalanche peut partir à partir de 30°.'} Compare l'orientation (${L.cardinal(sa.aspect)}) avec celles citées dans le bulletin du jour.</div>`
       : '<p>Pente modérée : peu de risque qu’une avalanche parte <b>ici</b>, mais attention aux pentes raides au-dessus.</p>';
     const r = riskToday();
-    openSheet(`<h2>📍 Ici</h2>
+    openSheet(`<h2>${window.I3V.svg('pin', 24)} Ici</h2>
       <div class="hero"><div class="num" style="background:${col};color:${s >= 40 ? '#fff' : '#101a26'}">${s}°</div>
         <div><p><b>Altitude ${Math.round(z0).toLocaleString('fr-FR')} m</b></p><p>Pente orientée <b>${L.cardinal(sa.aspect)}</b></p>${r ? `<p class="small">Risque du jour : <b>${r.level}/5</b></p>` : ''}</div></div>
       ${txt}
@@ -642,7 +642,7 @@
     if (p.bubble === 'yes') extras.push('bulle de protection');
     const groups = PRICES.groups.filter(g => g.sectors.includes(sec));
     $('#lMore').innerHTML = (extras.length ? `<p>${extras.join(', ')}</p>` : '') +
-      `<div class="block"><h3>🎟️ Forfaits qui donnent accès à cette remontée</h3>
+      `<div class="block"><h3>${window.I3V.svg('ticket', 22)} Forfaits qui donnent accès à cette remontée</h3>
        <p class="muted small">Secteur : ${esc(L.SECTOR_LABEL[sec])}. Il n'y a pas de ticket à l'unité : on paie un forfait.</p>
        ${groups.map(g => `<p><b>${esc(g.title)}</b><br>${g.rows.slice(0, 2).map(r => `${esc(r[0])} : <b>${esc(r[1])}</b>`).join('<br>')}</p>`).join('')}
        <button class="btn secondary block" data-goto="forfaits">Voir tous les prix</button></div>` +
@@ -660,7 +660,7 @@
         ${p.elevation_max ? statBox(p.elevation_max + ' m', 'Point le plus haut') : ''}
         ${p.height_diff_down ? statBox(p.height_diff_down + ' m', 'Dénivelé de descente') : ''}
       </div>
-      <div class="actions"><button class="btn" id="goAccess">🧭 Y aller</button><button class="btn danger" data-goto="position">📍 Prévenir</button></div>
+      <div class="actions"><button class="btn" id="goAccess">${window.I3V.svg('route', 20)} Y aller</button><button class="btn danger" data-goto="position">${window.I3V.svg('pin', 20)} Prévenir</button></div>
       <div id="rMore"><p class="muted small">Chargement du tracé et de la description…</p></div>`, true);
     $('#goAccess').onclick = () => { const b = $('#accessBox'); if (b && b.firstChild) b.scrollIntoView({ behavior: 'smooth' }); else toast('Calcul de l\u2019accès en cours…'); };
     let doc = null;
@@ -720,7 +720,7 @@
   }
   function notesHTML(id) {
     const notes = store.get('notes', {});
-    return `<div class="block"><h3>📝 Mes notes sur cet itinéraire</h3>
+    return `<div class="block"><h3>${window.I3V.svg('note', 22)} Mes notes sur cet itinéraire</h3>
       <p class="muted small">Ce que tu as appris sur place (conseil d'un pisteur, repère, piège à éviter). Enregistré sur ce téléphone.</p>
       <textarea id="noteArea" placeholder="ex. : rester rive gauche après le gros rocher, barre rocheuse en bas à droite">${esc(notes[id] || '')}</textarea></div>`;
   }
@@ -762,10 +762,10 @@
     else if (best.climb < -60) steps.push(`Le départ est ≈ ${Math.round(-best.climb)} m plus bas que l'arrivée : on le rejoint en descendant (souvent par une piste voisine).`);
     steps.push('Sur place, vérifie que la remontée est ouverte et repère les panneaux « danger / hors-piste ». En cas de doute, demande aux pisteurs au sommet.');
     const alt2 = scored[1] && scored[1].f !== best.f ? scored[1] : null;
-    box.innerHTML = `<div class="block"><h3>🧭 Comment rejoindre le départ</h3><ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    box.innerHTML = `<div class="block"><h3>${window.I3V.svg('route', 22)} Comment rejoindre le départ</h3><ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
       ${alt2 ? `<p class="small muted">Autre possibilité : ${esc(alt2.f.properties.label)} « ${esc(alt2.f.properties.name || 'sans nom')} » (départ à ≈ ${L.fmtDist(alt2.dist)} de son arrivée).</p>` : ''}
       <div class="note">Ces indications sont <b>calculées automatiquement</b> à partir de la carte (remontée la plus proche, distance et direction). Le passage réel peut devoir contourner des rochers ou des barres : regarde la carte des pentes et ne t'engage jamais dans une pente que tu ne vois pas jusqu'en bas.</div>
-      <button class="btn block" id="showAccess">🗺️ Voir le trajet sur la carte</button></div>`;
+      <button class="btn block" id="showAccess">${window.I3V.svg('route', 20)} Voir le trajet sur la carte</button></div>`;
     const accessFC = { type: 'FeatureCollection', features: [
       { type: 'Feature', geometry: { type: 'LineString', coordinates: [best.top.pt, start] }, properties: {} },
       { type: 'Feature', geometry: { type: 'Point', coordinates: best.top.pt }, properties: { role: 'lift' } },
@@ -875,7 +875,7 @@
     const snow = L.estimateSnow(s);
     const al = L.weatherAlerts(s);
     body.innerHTML = (offline ? '<div class="note">Hors-ligne : dernières prévisions enregistrées.</div>' : '') +
-      (al.length ? `<div class="card" style="border:3px solid #e3261b"><h3>⚠️ À surveiller</h3>${al.map(a => `<div class="alert"><span class="lv" style="background:${['', '#ffe14d', '#ff9a2e', '#e3261b'][a.lvl]}"></span><span>${esc(a.t)}</span></div>`).join('')}</div>` : '') +
+      (al.length ? `<div class="card" style="border:3px solid #e3261b"><h3>${window.I3V.svg('alert', 22)} À surveiller</h3>${al.map(a => `<div class="alert"><span class="lv" style="background:${['', '#ffe14d', '#ff9a2e', '#e3261b'][a.lvl]}"></span><span>${esc(a.t)}</span></div>`).join('')}</div>` : '') +
       `<div class="card"><div class="now"><span class="ic">${w0[0]}</span><span class="t">${Math.round(H.temperature_2m[c])}°</span>
         <span><b>${esc(w0[1])}</b> · ressenti ${H.apparent_temperature ? Math.round(H.apparent_temperature[c]) + '°' : '—'}</span></div>
         <div class="kv" style="margin-top:12px">
@@ -964,7 +964,7 @@
     const lvl = r ? r.level : null;
     const info = lvl ? L.RISK[lvl] : null;
     body.innerHTML = `
-      <div class="card"><h3>🏔️ Risque d'avalanche aujourd'hui (massif de la Vanoise)</h3>
+      <div class="card"><h3>${window.I3V.svg('avalanche', 22)} Risque d'avalanche aujourd'hui (massif de la Vanoise)</h3>
         <div class="hero">${info ? `<div class="num" style="background:${info.color};color:${lvl >= 4 ? '#fff' : '#14202e'}">${lvl}</div><div><b>${info.name}</b>${r.src ? `<br><span class="muted small">${esc(r.src)}</span>` : ''}</div>` : '<div class="num" style="background:#e3e8ee">?</div><div>Pas encore renseigné aujourd’hui.</div>'}</div>
         ${info ? `<p class="small" style="margin-top:10px">${esc(info.advice)}</p>` : ''}
         <div id="beraBox"></div>
@@ -972,9 +972,9 @@
         <div class="risk-pick">${[1, 2, 3, 4, 5].map(n => `<button data-risk="${n}" class="${lvl === n ? 'sel' : ''}" style="background:${L.RISK[n].color};color:${n >= 4 ? '#fff' : '#14202e'}">${n}</button>`).join('')}</div>
         <a class="btn block" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">Lire le bulletin avalanche officiel (Météo-France)</a>
       </div>
-      <div class="card" id="wxAlerts"><h3>🌬️ Alertes météo (5 prochaines heures)</h3><p class="muted small">Chargement…</p></div>
-      <div class="card" id="outings"><h3>🧗 Dernières sorties publiées dans le secteur</h3><p class="muted small">Chargement…</p></div>
-      <div class="card"><h3>✅ Avant chaque sortie hors-piste</h3>
+      <div class="card" id="wxAlerts"><h3>${window.I3V.svg('wind', 22)} Alertes météo (5 prochaines heures)</h3><p class="muted small">Chargement…</p></div>
+      <div class="card" id="outings"><h3>${window.I3V.svg('route', 22)} Dernières sorties publiées dans le secteur</h3><p class="muted small">Chargement…</p></div>
+      <div class="card"><h3>${window.I3V.svg('check', 22)} Avant chaque sortie hors-piste</h3>
         <ul class="small" style="padding-left:18px;line-height:1.5;margin:0">
           <li>DVA allumé et testé à plusieurs, <b>pelle et sonde</b> dans le sac.</li>
           <li><b>Jamais seul</b>, et un à la fois dans les pentes raides.</li>
@@ -1030,11 +1030,11 @@
       const alt = await elevAt(pl.lng, pl.lat).catch(() => NaN);
       const d = await getWeather(pl.lng, pl.lat, alt);
       const s = wxSummary(d); const al = L.weatherAlerts(s);
-      box.innerHTML = `<h3>🌬️ Alertes météo (5 prochaines heures)</h3>` + (al.length
+      box.innerHTML = `<h3>${window.I3V.svg('wind', 22)} Alertes météo (5 prochaines heures)</h3>` + (al.length
         ? al.map(a => `<div class="alert"><span class="lv" style="background:${['', '#ffe14d', '#ff9a2e', '#e3261b'][a.lvl]}"></span><span>${esc(a.t)}</span></div>`).join('')
         : '<p class="small">Rien de particulier prévu (vent, neige, visibilité, froid).</p>') +
         `<p class="muted small">Calculé à partir des prévisions pour : ${esc(pl.label.toLowerCase())}${Number.isFinite(alt) ? ' (' + Math.round(alt) + ' m)' : ''}. Vigilances officielles : <a href="https://vigilance.meteofrance.fr/fr" target="_blank" rel="noopener">vigilance.meteofrance.fr</a></p>`;
-    } catch (e) { box.innerHTML = '<h3>🌬️ Alertes météo</h3><p class="small">Indisponible (pas de réseau ?).</p>'; }
+    } catch (e) { box.innerHTML = `<h3>${window.I3V.svg('wind', 22)} Alertes météo</h3><p class="small">Indisponible (pas de réseau ?).</p>`; }
   }
 
   async function renderOutings() {
@@ -1043,12 +1043,12 @@
       const j = await fetchJSON(`${URLS.c2c}/outings?bbox=${c2cBbox()}&act=skitouring&limit=12&pl=fr`);
       const docs = j.documents || [];
       const cond = { excellent: 'excellentes', good: 'bonnes', average: 'moyennes', poor: 'mauvaises', awful: 'très mauvaises' };
-      box.innerHTML = `<h3>🧗 Dernières sorties publiées dans le secteur</h3>` + (docs.length ? docs.map(o => {
+      box.innerHTML = `<h3>${window.I3V.svg('route', 22)} Dernières sorties publiées dans le secteur</h3>` + (docs.length ? docs.map(o => {
         const t = L.c2cTitle(o); const dt = o.date_start ? new Date(o.date_start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
         return `<div class="alert"><span class="lv" style="background:#8ab4ff"></span><span><b>${esc(dt)}</b> — <a href="https://www.camptocamp.org/outings/${o.document_id}" target="_blank" rel="noopener">${esc(t)}</a>${o.condition_rating ? ` · conditions ${esc(cond[o.condition_rating] || o.condition_rating)}` : ''}${o.elevation_max ? ` · ${o.elevation_max} m` : ''}</span></div>`;
       }).join('') : '<p class="small">Aucune sortie récente publiée.</p>') +
         '<p class="muted small">Récits publiés par des skieurs sur Camptocamp : utile pour voir les conditions récentes (neige, coulées observées).</p>';
-    } catch (e) { box.innerHTML = '<h3>🧗 Dernières sorties</h3><p class="small">Indisponible pour le moment.</p>'; }
+    } catch (e) { box.innerHTML = `<h3>${window.I3V.svg('route', 22)} Dernières sorties</h3><p class="small">Indisponible pour le moment.</p>`; }
   }
 
   // ------------------------------------------------------------------ Forfaits
@@ -1083,7 +1083,7 @@
       <a class="sosbig" href="tel:112">🚨 Urgence : appeler le 112</a>
       <div class="card" style="margin-top:12px"><h3>Envoyer ma position</h3>
         <p class="small">Récupère ta position GPS et prépare un message (SMS ou mail) pour les personnes ci-dessous. Le GPS marche sans réseau ; l'envoi du SMS demande un peu de signal.</p>
-        <button class="btn ok block" id="sendPos">📍 Préparer le message avec ma position</button>
+        <button class="btn ok block" id="sendPos">${window.I3V.svg('pin', 20)} Préparer le message avec ma position</button>
         <div id="posOut">${msg || ''}</div>
       </div>
       <div class="card"><h3>Personnes à prévenir</h3>
@@ -1112,8 +1112,8 @@
         const text = L.positionMessage(pos, store.get('me', ''));
         const list = store.get('contacts', []);
         const btns = list.map(c => L.isEmail(c.to)
-          ? `<a class="btn block" href="${L.mailLink(c.to, text)}">✉️ Mail à ${esc(c.name || c.to)}</a>`
-          : `<a class="btn block" href="${L.smsLink(c.to, text)}">💬 SMS à ${esc(c.name || c.to)}</a>`).join('');
+          ? `<a class="btn block" href="${L.mailLink(c.to, text)}">${window.I3V.svg('mail', 20)} Mail à ${esc(c.name || c.to)}</a>`
+          : `<a class="btn block" href="${L.smsLink(c.to, text)}">${window.I3V.svg('chat', 20)} SMS à ${esc(c.name || c.to)}</a>`).join('');
         out.innerHTML = `<p class="msg">${esc(text)}</p>${btns || '<p class="small">Ajoute un contact ci-dessous pour l’envoyer en un geste.</p>'}
           <div class="row"><button class="btn secondary" id="sharePos">Partager…</button><button class="btn secondary" id="copyPos">Copier</button></div>
           <p class="muted small">Le message s'ouvre dans Messages ou Mail : il faut encore appuyer sur « Envoyer ».</p>`;
@@ -1163,10 +1163,10 @@
   }
 
   const BASES = {
-    relief: { i: '🏔️', name: 'Relief', sub: 'couleurs d’altitude + ombres' },
-    topo: { i: '🗺️', name: 'Topo', sub: 'carte de randonnée' },
-    plan: { i: '🧭', name: 'Plan IGN', sub: 'routes, villages, noms' },
-    ortho: { i: '🛰️', name: 'Photo', sub: 'vue aérienne' }
+    relief: { i: 'relief', name: 'Relief', sub: 'couleurs d’altitude + ombres' },
+    topo: { i: 'topo', name: 'Topo', sub: 'carte de randonnée' },
+    plan: { i: 'plan', name: 'Plan IGN', sub: 'routes, villages, noms' },
+    ortho: { i: 'photo', name: 'Photo', sub: 'vue aérienne' }
   };
   function setBase(b) {
     const map = state.map;
@@ -1186,19 +1186,19 @@
   function openLayers() {
     state.selected = 'layers';
     const L2 = state.layers;
-    const tog = (k, i, t, sub) => `<button class="opt ${L2[k] ? 'sel' : ''}" data-ly="${k}"><span class="i">${i}</span><span>${t}<small>${sub}</small></span></button>`;
-    openSheet(`<h2>Carte</h2>
+    const tog = (k, i, t, sub) => `<button class="opt ${L2[k] ? 'sel' : ''}" data-ly="${k}"><span class="i">${window.I3V.svg(i, 28)}</span><span>${t}<small>${sub}</small></span></button>`;
+    openSheet(`<h2>${window.I3V.svg('layers', 24)} Carte</h2>
       <h3 class="sec">Fond de carte</h3>
-      <div class="grid2">${Object.entries(BASES).map(([k, v]) => `<button class="opt ${state.base === k ? 'sel' : ''}" data-base="${k}"><span class="i">${v.i}</span><span>${v.name}<small>${v.sub}</small></span></button>`).join('')}</div>
+      <div class="grid2">${Object.entries(BASES).map(([k, v]) => `<button class="opt ${state.base === k ? 'sel' : ''}" data-base="${k}"><span class="i">${window.I3V.svg(v.i, 28)}</span><span>${v.name}<small>${v.sub}</small></span></button>`).join('')}</div>
       <h3 class="sec">Afficher</h3>
       <div class="grid2">
-        ${tog('contours', '〰️', 'Courbes', 'de niveau')}
-        ${tog('traces', '🥾', 'Traces IGN', 'itinéraires hivernaux')}
-        <button class="opt ${state.slopes ? 'sel' : ''}" data-slopes="1"><span class="i">📐</span><span>Pentes<small>plus de 30°</small></span></button>
+        ${tog('contours', 'contours', 'Courbes', 'de niveau')}
+        ${tog('traces', 'trail', 'Traces IGN', 'itinéraires hivernaux')}
+        <button class="opt ${state.slopes ? 'sel' : ''}" data-slopes="1"><span class="i">${window.I3V.svg('slope', 28)}</span><span>Pentes<small>plus de 30°</small></span></button>
       </div>
-      <button class="btn block" id="btnOpenFilters">🎚️ Pistes, remontées, hors-piste : choisir quoi afficher</button>
-      <button class="btn secondary block" id="btnFrame">🎯 Recadrer sur le domaine</button>
-      <button class="btn secondary block" id="btnOffline">⬇️ Enregistrer la carte pour le hors-ligne</button>
+      <button class="btn block" id="btnOpenFilters">${window.I3V.svg('sliders', 20)} Pistes, remontées, hors-piste : choisir quoi afficher</button>
+      <button class="btn secondary block" id="btnFrame">${window.I3V.svg('frame', 20)} Recadrer sur le domaine</button>
+      <button class="btn secondary block" id="btnOffline">${window.I3V.svg('download', 20)} Enregistrer la carte pour le hors-ligne</button>
       <p id="offlineStatus" class="muted small"></p>`);
     const body = $('#sheetBody');
     body.querySelectorAll('[data-base]').forEach(b => b.onclick = () => { setBase(b.dataset.base); openLayers(); });
@@ -1218,15 +1218,52 @@
   }
 
   function openTab(name) {
-    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    closeDrawer();
     document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
     if (name === 'carte') return;
+    // « Alertes » et « Avalanches » partagent le même panneau : on change le titre et on se place sur la bonne partie
+    const ava = name === 'avalanches';
+    if (ava) name = 'alertes';
     $('#panel-' + name).classList.remove('hidden');
-    $('#panel-' + name + ' .panel-body').scrollTop = 0;
+    const body = $('#panel-' + name + ' .panel-body');
+    body.scrollTop = 0;
     if (name === 'meteo') renderMeteo();
-    if (name === 'alertes') renderAlertes();
     if (name === 'forfaits') renderForfaits();
     if (name === 'position') renderPosition();
+    if (name === 'alertes') {
+      $('#alertesTitle').innerHTML = window.I3V.svg(ava ? 'avalanche' : 'alert') + (ava ? 'Avalanches' : 'Alertes');
+      renderAlertes();
+      const target = ava ? ($('#beraBox') && $('#beraBox').closest('.card')) : $('#wxAlerts');
+      if (target) body.scrollTop = Math.max(0, target.offsetTop - body.offsetTop - 8);
+    }
+  }
+
+  // ------------------------------------------------------------------ Volet latéral
+  function openDrawer() {
+    closeSheet();
+    $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false');
+    $('#drawerShade').classList.remove('hidden'); $('#logoBtn').setAttribute('aria-expanded', 'true');
+  }
+  function closeDrawer() {
+    $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true');
+    $('#drawerShade').classList.add('hidden'); $('#logoBtn').setAttribute('aria-expanded', 'false');
+  }
+
+  // ------------------------------------------------------------------ Plein écran : la carte seule
+  function setFull(on) {
+    document.body.classList.toggle('fs', on);
+    closeSheet(); closeDrawer();
+    const de = document.documentElement;
+    try {
+      if (on && !document.fullscreenElement) {
+        const req = de.requestFullscreen || de.webkitRequestFullscreen;
+        if (req) { const r = req.call(de, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); }
+      } else if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        const r = ex && ex.call(document); if (r && r.catch) r.catch(() => {});
+      }
+    } catch (e) { /* le navigateur refuse : on garde le mode « carte seule » */ }
+    setTimeout(() => state.map && state.map.resize(), 300);
   }
 
   // ------------------------------------------------------------------ Hors-ligne : enregistrer les tuiles de la zone
@@ -1283,11 +1320,19 @@
     initMap();
     setupControls();
     $('#sheetClose').onclick = closeSheet;
-    document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => {
-      if (b.classList.contains('active')) openTab('carte'); else openTab(b.dataset.tab);
-    });
+    window.I3V.fill();
+    $('#logoBtn').onclick = () => $('#drawer').classList.contains('open') ? closeDrawer() : openDrawer();
+    $('#drawerClose').onclick = closeDrawer;
+    $('#drawerShade').onclick = closeDrawer;
+    document.querySelectorAll('#drawer [data-go]').forEach(b => b.onclick = () => openTab(b.dataset.go));
+    $('#btnFull').onclick = () => setFull(true);
+    $('#btnExitFull').onclick = () => setFull(false);
+    const fsChange = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && document.body.classList.contains('fs')) setFull(false); };
+    document.addEventListener('fullscreenchange', fsChange);
+    document.addEventListener('webkitfullscreenchange', fsChange);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.body.classList.contains('fs')) setFull(false); closeDrawer(); } });
     document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => openTab('carte'));
-    $('#riskTile').onclick = () => openTab('alertes');
+    $('#riskTile').onclick = () => openTab('avalanches');
     $('#wxTile').onclick = () => openTab('meteo');
     document.addEventListener('click', e => {
       const g = e.target.closest('[data-goto]'); if (g) openTab(g.dataset.goto);

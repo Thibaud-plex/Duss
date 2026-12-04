@@ -66,7 +66,7 @@
   // Contenu du panneau « Filtres »
   F.html = function (f, n) {
     const cnt = n ? `<p class="fcount">${n.pistes} pistes · ${n.lifts} remontées · ${n.routes} itinéraires</p>` : '';
-    return `<h2>🎚️ Quoi afficher</h2>${cnt}
+    return `<h2>${root.I3V ? root.I3V.svg('sliders', 24) : ''} Quoi afficher</h2>${cnt}
       <div class="presets">${Object.entries(F.PRESETS).map(([k, p]) => `<button class="opt" data-preset="${k}"><span>${esc(p.label)}<small>${esc(p.sub)}</small></span></button>`).join('')}</div>
 
       <h3 class="sec">Secteurs</h3>
