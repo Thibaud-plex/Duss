@@ -124,7 +124,52 @@
   // ---------- OpenStreetMap (Overpass) -> GeoJSON
   L.overpassQuery = function (b) {
     const bb = `${b.south},${b.west},${b.north},${b.east}`;
-    return `[out:json][timeout:90];(way["piste:type"="downhill"](${bb});way["aerialway"]["aerialway"!~"zip_line|pylon|station|goods"](${bb});way["piste:type"="skitour"](${bb});node["natural"="peak"]["name"](${bb}););out tags geom;`;
+    return `[out:json][timeout:90];(way["piste:type"="downhill"](${bb});way["aerialway"]["aerialway"!~"zip_line|pylon|station|goods"](${bb});way["piste:type"="skitour"](${bb});node["natural"="peak"]["name"](${bb}););out tags geom;`
+      // Points de repère : lacs, refuges, gîtes, abris, cols, points de vue, lieux notables (un point par objet)
+      + `(nwr["natural"="water"]["name"](${bb});nwr["tourism"~"^(alpine_hut|wilderness_hut|guest_house|hostel|chalet|viewpoint|attraction)$"](${bb});`
+      + `nwr["amenity"="shelter"](${bb});node["mountain_pass"="yes"](${bb});node["natural"="saddle"]["name"](${bb});nwr["natural"="glacier"]["name"](${bb});`
+      + `node["waterway"="waterfall"](${bb});nwr["historic"]["name"](${bb});nwr["amenity"="place_of_worship"]["name"](${bb});node["natural"="cave_entrance"]["name"](${bb}););out tags center;`;
+  };
+
+  // ---------- Points de repère
+  L.MARK_LABEL = { lac: 'Lac', refuge: 'Refuge', gite: 'Gîte', abri: 'Abri', col: 'Col', belvedere: 'Point de vue', notable: 'Lieu notable' };
+  L.MARK_COLOR = { lac: '#2b7bd6', refuge: '#8a5a2b', gite: '#c08a3e', abri: '#5b6675', col: '#7c3aed', belvedere: '#0f766e', notable: '#c2410c' };
+  L.markCat = function (t) {
+    if (t.natural === 'water' && !/^(river|stream|canal|wastewater|ditch)$/.test(t.water || '')) return 'lac';
+    if (t.tourism === 'alpine_hut' || t.tourism === 'wilderness_hut') return 'refuge';
+    if (/^(guest_house|hostel|chalet)$/.test(t.tourism || '')) return t.name ? 'gite' : null;
+    if (t.amenity === 'shelter') return 'abri';
+    if (t.mountain_pass === 'yes' || t.natural === 'saddle') return 'col';
+    if (t.tourism === 'viewpoint') return 'belvedere';
+    if (t.name && (t.natural === 'glacier' || t.waterway === 'waterfall' || t.historic || t.amenity === 'place_of_worship' || t.tourism === 'attraction' || t.natural === 'cave_entrance')) return 'notable';
+    return null;
+  };
+  L.markKind = function (t) {
+    if (t.natural === 'glacier') return 'Glacier';
+    if (t.waterway === 'waterfall') return 'Cascade';
+    if (t.amenity === 'place_of_worship') return 'Chapelle / église';
+    if (t.natural === 'cave_entrance') return 'Grotte';
+    if (t.historic) return 'Patrimoine';
+    if (t.tourism === 'wilderness_hut') return 'Refuge non gardé';
+    if (t.tourism === 'alpine_hut') return 'Refuge gardé';
+    return null;
+  };
+  L.landmarksFrom = function (json) {
+    const out = [], seen = new Set();
+    for (const el of (json && json.elements) || []) {
+      const t = el.tags; if (!t) continue;
+      const lat = el.lat != null ? el.lat : el.center && el.center.lat, lon = el.lon != null ? el.lon : el.center && el.center.lon;
+      if (lat == null || lon == null) continue;
+      const cat = L.markCat(t); if (!cat) continue;
+      const id = 'lm-' + el.type[0] + el.id; if (seen.has(id)) continue; seen.add(id);
+      const ele = parseFloat(String(t.ele || '').replace(',', '.'));
+      out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: L.roundCoords([lon, lat]) },
+        properties: { id, kind: 'landmark', cat, name: t.name || L.MARK_LABEL[cat], named: !!t.name, sub: L.markKind(t),
+          ele: Number.isFinite(ele) ? Math.round(ele) : null, beds: t.capacity || t.beds || null,
+          phone: t.phone || t['contact:phone'] || null, web: t.website || t['contact:website'] || null,
+          sector: L.sector(lon, lat) } });
+    }
+    return { type: 'FeatureCollection', features: out };
   };
 
   const DIFF = { novice: 'Verte', easy: 'Verte', intermediate: 'Bleue', advanced: 'Rouge', expert: 'Noire', freeride: 'Hors-piste', extreme: 'Hors-piste (extrême)' };

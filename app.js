@@ -278,7 +278,7 @@
     const empty = { type: 'FeatureCollection', features: [] };
     ['mask', 'maskSoft', 'selected', 'access'].forEach(id => map.addSource(id, { type: 'geojson', data: empty }));
     // Données du domaine : découpage plafonné au zoom 14 (au-delà la carte agrandit, sans recalcul) -> moins de travail en zoomant
-    ['pistes', 'lifts', 'freeride', 'routes', 'peaks'].forEach(id => map.addSource(id, { type: 'geojson', data: empty, maxzoom: 14, tolerance: 0.5, buffer: 64 }));
+    ['pistes', 'lifts', 'freeride', 'routes', 'peaks', 'landmarks'].forEach(id => map.addSource(id, { type: 'geojson', data: empty, maxzoom: 14, tolerance: 0.5, buffer: 64 }));
     // Masque : seul le domaine et ses abords restent visibles
     map.addLayer({ id: 'maskSoft', type: 'fill', source: 'maskSoft', paint: { 'fill-color': '#dfe6ec', 'fill-opacity': 0.55 } });
     map.addLayer({ id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#dfe6ec', 'fill-opacity': 0.97 } });
@@ -289,6 +289,15 @@
     // Remontées : téléphériques et télécabines plus épais, téléskis plus fins
     const liftW = k => ['match', ['get', 'lgroup'], 'grosse', 1.4 * k, 'siege', 1 * k, 0.7 * k];
     map.addLayer({ id: 'lifts', type: 'line', source: 'lifts', paint: { 'line-color': '#101a26', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, liftW(1.3), 15, liftW(3.2)] } });
+    // Points de repère : pastille colorée par catégorie, nom à partir d'un zoom moyen
+    const markColor = ['match', ['get', 'cat'], ...Object.entries(L.MARK_COLOR).flat(), '#5b6675'];
+    map.addLayer({ id: 'marks-dot', type: 'circle', source: 'landmarks', minzoom: 10.5, paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 15, 6], 'circle-color': markColor,
+      'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    map.addLayer({ id: 'marks-label', type: 'symbol', source: 'landmarks', minzoom: 12.5, filter: ['get', 'named'], layout: {
+      'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.6],
+      'text-max-width': 8, 'text-padding': 3 },
+      paint: { 'text-color': ['match', ['get', 'cat'], 'lac', '#1d5fae', '#26313d'], 'text-halo-color': 'rgba(255,255,255,0.92)', 'text-halo-width': 1.6 } });
     // Sommets : dessinés par la carte elle-même (et non plus en éléments de page), donc aucun coût quand on bouge
     map.addLayer({ id: 'peaks-dot', type: 'circle', source: 'peaks', paint: { 'circle-radius': 4, 'circle-color': '#4a3520', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
     map.addLayer({ id: 'peaks-label', type: 'symbol', source: 'peaks', layout: {
@@ -356,6 +365,7 @@
     // La carte télécharge et lit ces fichiers elle-même, en arrière-plan : les remontées d'abord (fichier le plus léger)
     for (const k of ['lifts', 'pistes', 'freeride', 'peaks']) map.getSource(k).setData('data/' + k + '.geojson' + v);
     if (meta.routes) map.getSource('routes').setData('data/routes.geojson' + v);
+    if (meta.landmarks) map.getSource('landmarks').setData('data/landmarks.geojson' + v);
     state.dataBuilt = meta.built;
     fetch('data/domain.json' + v).then(r => r.ok ? r.json() : null).then(hull => {
       if (!hull) return;
@@ -370,6 +380,7 @@
         const [lifts, pistes, freeride, peaks] = await Promise.all(['lifts.geojson', 'pistes.geojson', 'freeride.geojson', 'peaks.geojson'].map(get));
         state.data = { lifts, pistes, freeride, peaks };
         if (meta.routes) state.routes = await get('routes.geojson');
+        if (meta.landmarks) state.landmarks = await get('landmarks.geojson');
         indexData();
       } catch (e) { /* les fiches utiliseront la géométrie affichée */ }
     });
@@ -394,6 +405,8 @@
   }
   function applyOSM(json) {
     const d = L.osmToGeoJSON(json);
+    state.landmarks = L.landmarksFrom(json);
+    state.map.getSource('landmarks').setData(state.landmarks);
     const hull = L.domainFrom(d);
     L.enrich(d, hull ? L.bufferHull(hull, 2500) : null);
     state.data = d;
@@ -439,6 +452,26 @@
     indexData();
   }
 
+  // ------------------------------------------------------------------ Fiche d'un point de repère
+  function showLandmark(f) {
+    const p = f.properties, c = f.geometry.coordinates;
+    const color = L.MARK_COLOR[p.cat] || '#5b6675';
+    const ele = p.ele != null && p.ele !== 'null' ? +p.ele : null;
+    state.selected = p.id;
+    let warn = '';
+    if (p.cat === 'refuge') warn = '<p class="note">En hiver, beaucoup de refuges sont fermés : seul le local d’hiver (sommaire, sans gardien) reste ouvert. Appelle avant de compter dessus.</p>';
+    if (p.cat === 'abri') warn = '<p class="note">Un abri dépanne pour s’abriter du vent, pas pour passer la nuit en hiver.</p>';
+    if (p.cat === 'lac') warn = '<p class="note red">Ne jamais traverser un lac gelé : l’épaisseur de la glace est impossible à juger sous la neige.</p>';
+    openSheet(`<h2>${esc(p.name)}</h2>
+      <span class="tag" style="background:${color}">${esc(p.sub || L.MARK_LABEL[p.cat] || 'Repère')}</span>
+      <div class="stats">${ele ? statBox(ele.toLocaleString('fr-FR') + ' m', 'Altitude') : ''}${p.beds && p.beds !== 'null' ? statBox(esc(p.beds), 'Places') : ''}</div>
+      ${p.phone && p.phone !== 'null' ? `<a class="btn secondary block" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">${window.I3V.svg('chat', 20)} Appeler ${esc(p.phone)}</a>` : ''}
+      ${p.web && p.web !== 'null' ? `<a class="btn secondary block" href="${esc(p.web)}" target="_blank" rel="noopener">Site internet</a>` : ''}
+      ${warn}
+      <button class="btn block" id="markHere">${window.I3V.svg('pin', 20)} Pente et altitude à cet endroit</button>`);
+    $('#markHere').onclick = () => showPoint([c[0], c[1]]);
+  }
+
   // ------------------------------------------------------------------ Filtres : quoi afficher
   // Les filtres sont appliqués par la carte elle-même (aucun rechargement de données) : c'est instantané.
   let filterRaf = 0;
@@ -456,6 +489,8 @@
       set(['freeride'], e.freeride);
       set(['routes'], e.routes);
       set(['peaks-dot', 'peaks-label'], e.peaks);
+      set(['marks-dot'], e.marks);
+      set(['marks-label'], e.marks && ['all', ['get', 'named'], e.marks]);
       ['slopesIgn', 'slopesCalc'].forEach(id => { if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', f.slopeOpacity); });
       $('#btnFilters').classList.toggle('on', !F.isDefault(f));
     });
@@ -464,14 +499,13 @@
   function refreshFilterCount() {
     const el = document.querySelector('#sheetBody .fcount');
     if (!el || !state.data) return;
-    const n = F.count(state.filters, state.data, state.routes);
-    el.textContent = `${n.pistes} pistes · ${n.lifts} remontées · ${n.routes} itinéraires`;
+    el.textContent = F.countText(F.count(state.filters, state.data, state.routes, state.landmarks));
   }
   function openFilters() {
     const keep = state.selected === 'filters' && !$('#sheet').classList.contains('hidden') ? $('#sheet').scrollTop : 0;
     state.selected = 'filters';
     const f = state.filters;
-    openSheet(F.html(f, state.data ? F.count(f, state.data, state.routes) : null), true);
+    openSheet(F.html(f, state.data ? F.count(f, state.data, state.routes, state.landmarks) : null), true);
     $('#sheet').scrollTop = keep;
     const body = $('#sheetBody');
     body.onclick = e => {
@@ -493,13 +527,14 @@
     const map = state.map;
     const pad = 16; // zone de toucher généreuse (gants)
     const box = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
-    const layers = ['peaks-label', 'peaks-dot', 'routes', 'lifts', 'freeride', 'pistes'].filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
+    const layers = ['peaks-label', 'peaks-dot', 'marks-label', 'marks-dot', 'routes', 'lifts', 'freeride', 'pistes'].filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
     const feats = map.queryRenderedFeatures(box, { layers });
     if (!feats.length) return showPoint([e.lngLat.lng, e.lngLat.lat]);
-    const order = { 'peaks-label': 0, 'peaks-dot': 0, routes: 1, freeride: 2, lifts: 3, pistes: 4 };
+    const order = { 'peaks-label': 0, 'peaks-dot': 0, 'marks-label': 0, 'marks-dot': 0, routes: 1, freeride: 2, lifts: 3, pistes: 4 };
     feats.sort((a, b) => order[a.layer.id] - order[b.layer.id]);
     const f = feats[0];
     if (f.layer.id.startsWith('peaks')) return showPeak(f);
+    if (f.layer.id.startsWith('marks')) return showLandmark(f);
     // Géométrie complète (celle affichée est découpée par morceaux de carte)
     showDetail(featIndex.get(f.properties.id) || f);
   }
@@ -1088,11 +1123,11 @@
       </div>
       <div class="card"><h3>Personnes à prévenir</h3>
         ${contacts.length ? contacts.map((c, i) => `<div class="contact"><div class="who">${esc(c.name || 'Contact')}<small>${esc(c.to)}</small></div><button class="btn secondary" data-del="${i}">Supprimer</button></div>`).join('') : '<p class="muted small">Aucun contact pour l’instant.</p>'}
-        <div style="margin-top:10px"><input type="text" id="cName" placeholder="Nom (ex. Thibaud)" autocomplete="name">
+        <div style="margin-top:10px"><input type="text" id="cName" placeholder="Nom du contact" autocomplete="name">
         <div style="height:8px"></div><input type="text" id="cTo" placeholder="Numéro de téléphone ou adresse mail" inputmode="email" autocomplete="off">
         <button class="btn block" id="cAdd">Ajouter</button></div>
       </div>
-      <div class="card"><h3>Mon prénom dans le message</h3><input type="text" id="meName" value="${esc(me)}" placeholder="ex. Léo"></div>`;
+      <div class="card"><h3>Mon prénom dans le message</h3><input type="text" id="meName" value="${esc(me)}" placeholder="Ton prénom"></div>`;
     $('#meName').onchange = e => store.set('me', e.target.value.trim());
     $('#cAdd').onclick = () => {
       const name = $('#cName').value.trim(), to = $('#cTo').value.trim();
@@ -1164,16 +1199,19 @@
 
   const BASES = {
     relief: { i: 'relief', name: 'Relief', sub: 'couleurs d’altitude + ombres' },
-    topo: { i: 'topo', name: 'Topo', sub: 'carte de randonnée' },
-    plan: { i: 'plan', name: 'Plan IGN', sub: 'routes, villages, noms' },
+    topo: { i: 'topo', name: 'Topo', sub: 'plan IGN + ombres du relief et courbes' },
     ortho: { i: 'photo', name: 'Photo', sub: 'vue aérienne' }
   };
   function setBase(b) {
+    if (!BASES[b]) b = 'topo'; // anciens choix « Plan IGN » : fusionnés dans « Topo »
     const map = state.map;
     state.base = b; store.set('base', b);
-    ['plan', 'topo', 'ortho'].forEach(id => map.setLayoutProperty(id, 'visibility', id === b ? 'visible' : 'none'));
+    // « Topo » = plan IGN (routes, villages, noms) + ombres du relief et courbes de niveau calculées par l'appli
+    map.setLayoutProperty('plan', 'visibility', b === 'topo' ? 'visible' : 'none');
+    map.setLayoutProperty('topo', 'visibility', 'none');
+    map.setLayoutProperty('ortho', 'visibility', b === 'ortho' ? 'visible' : 'none');
     map.setLayoutProperty('relief', 'visibility', b === 'relief' ? 'visible' : 'none');
-    map.setPaintProperty('hill', 'hillshade-exaggeration', b === 'relief' ? 0.75 : b === 'ortho' ? 0.15 : 0.35);
+    map.setPaintProperty('hill', 'hillshade-exaggeration', b === 'relief' ? 0.75 : b === 'ortho' ? 0.15 : 0.5);
     $('#lblBase').textContent = BASES[b].name;
   }
   function setLayer(k, on) {
@@ -1253,6 +1291,9 @@
   function setFull(on) {
     document.body.classList.toggle('fs', on);
     closeSheet(); closeDrawer();
+    // Le même bouton sert à entrer et à sortir : il devient une croix
+    $('#btnFull').innerHTML = window.I3V.svg(on ? 'close' : 'expand', on ? 22 : 20);
+    $('#btnFull').setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Carte en plein écran');
     const de = document.documentElement;
     try {
       if (on && !document.fullscreenElement) {
@@ -1273,7 +1314,7 @@
     const bbox = state.ring ? L.polyBBox(state.ring) : L.BBOX;
     const add = (tpl, zmin, zmax) => { for (let z = zmin; z <= zmax; z++) L.tilesForBbox(bbox, z).forEach(t => jobs.push(tpl.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y))); };
     add(URLS.dem, 9, 14); // le relief suffit pour le fond « Relief », les courbes et les pentes
-    if (state.base === 'plan') add(LAYERS_IGN.plan, 10, 15);
+    if (state.base === 'topo') add(LAYERS_IGN.plan, 10, 15);
     if (state.base === 'ortho') add(LAYERS_IGN.ortho, 10, 15);
     if (state.slopes && state.slopeSource === 'ign') add(LAYERS_IGN.slopes, 13, 15);
     modal(`<h2>Enregistrer la carte ?</h2><p>${jobs.length} morceaux de carte (environ ${Math.max(5, Math.round(jobs.length * 30 / 1024))} Mo). À faire en wifi.</p>
@@ -1325,8 +1366,7 @@
     $('#drawerClose').onclick = closeDrawer;
     $('#drawerShade').onclick = closeDrawer;
     document.querySelectorAll('#drawer [data-go]').forEach(b => b.onclick = () => openTab(b.dataset.go));
-    $('#btnFull').onclick = () => setFull(true);
-    $('#btnExitFull').onclick = () => setFull(false);
+    $('#btnFull').onclick = () => setFull(!document.body.classList.contains('fs'));
     const fsChange = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && document.body.classList.contains('fs')) setFull(false); };
     document.addEventListener('fullscreenchange', fsChange);
     document.addEventListener('webkitfullscreenchange', fsChange);

@@ -12,6 +12,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -33,9 +36,12 @@
   </button>
 </header>
 
-<!-- Plein écran : bouton discret en bas à droite, croix pour sortir -->
-<button id="btnFull" class="mini" aria-label="Carte en plein écran"><span data-ico="expand" data-size="20"></span></button>
-<button id="btnExitFull" class="mini exit" aria-label="Quitter le plein écran"><span data-ico="close" data-size="22"></span></button>
+<!-- Coin bas droit de la carte : 3D, ma position, plein écran (restent visibles en plein écran) -->
+<div id="mapMini">
+  <button id="btn3d" class="mini on" aria-label="Vue 3D ou à plat"><span id="lbl3d">3D</span></button>
+  <button id="btnLocate" class="mini" aria-label="Ma position"><span data-ico="locate" data-size="22"></span></button>
+  <button id="btnFull" class="mini" aria-label="Carte en plein écran"><span data-ico="expand" data-size="20"></span></button>
+</div>
 <div id="slopeLegend" class="legend hidden">
   <span><i style="background:#f2e600"></i>30°</span><span><i style="background:#ff8c00"></i>35°</span><span><i style="background:#e3001b"></i>40°</span><span><i style="background:#b0369f"></i>45°+</span>
 </div>
@@ -71,11 +77,9 @@
 
 <!-- Barre du bas : réglages de la carte -->
 <nav id="toolbar" aria-label="Affichage de la carte">
-  <button id="btn3d" class="ctl on"><span class="i" data-ico="cube"></span><span id="lbl3d">3D</span></button>
   <button id="btnLayers" class="ctl"><span class="i" data-ico="layers"></span><span id="lblBase">Relief</span></button>
   <button id="btnFilters" class="ctl"><span class="i" data-ico="sliders"></span><span>Filtres</span></button>
   <button id="btnSlopes" class="ctl"><span class="i" data-ico="slope"></span><span>Pentes</span></button>
-  <button id="btnLocate" class="ctl"><span class="i" data-ico="locate"></span><span>Moi</span></button>
 </nav>
 
 <!-- Volet latéral (s'ouvre avec le logo) -->
