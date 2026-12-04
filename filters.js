@@ -66,7 +66,7 @@
 
   const esc = L.esc;
   const chip = (attr, val, on, label, dot) =>
-    `<button class="fchip ${on ? 'sel' : ''}" data-${attr}="${esc(val)}" aria-pressed="${on}">${dot ? `<i style="background:${dot}"></i>` : ''}${esc(label)}</button>`;
+    `<button class="fchip ${on ? 'sel' : ''}" data-${attr}="${esc(val)}" aria-pressed="${on}"${dot ? ` style="--dot:${dot}"` : ''}>${dot ? '<i></i>' : ''}${esc(label)}</button>`;
 
   // Contenu du panneau « Filtres »
   F.html = function (f, n) {

@@ -294,21 +294,64 @@ h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 #mapMini .mini { position: static; width: 46px; height: 46px; border-radius: 14px; font-weight: 600; font-size: 15px; }
 #mapMini .mini.on { background-color: var(--ink-glass); color: #fff; }
 
-/* Reflet brillant commun (posé par-dessus la couleur de chaque bouton) */
+/* ================================================================
+   Boutons « verre » discrets : contour lumineux fin, pas de reflet chargé.
+   La sélection se lit à la couleur de l'icône (bleu) plutôt qu'à un fond sombre.
+   ================================================================ */
 :root {
-  --gloss: linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 46%, rgba(255,255,255,0) 54%, rgba(255,255,255,.08) 100%);
-  --gloss-edge: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.10);
+  --sel: #0a7cff;                                   /* couleur de sélection */
+  --sel-soft: rgba(10,124,255,.14);
+  --rim: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.85);   /* liseré de lumière */
+  --lift: 0 2px 10px rgba(16,26,38,.08);
+  --sheen: radial-gradient(130% 90% at 50% -10%, rgba(255,255,255,.38), rgba(255,255,255,0) 62%);  /* lueur douce en haut */
 }
-.btn { background-color: var(--accent); background-image: var(--gloss); border: 1px solid rgba(255,255,255,.28); font-weight: 600;
-  box-shadow: var(--gloss-edge), 0 4px 14px rgba(31,111,235,.32); text-shadow: 0 1px 1px rgba(0,0,0,.12); }
-.btn.danger { background-color: var(--danger); background-image: var(--gloss); box-shadow: var(--gloss-edge), 0 4px 14px rgba(227,38,27,.32); }
-.btn.ok { background-color: var(--ok); background-image: var(--gloss); box-shadow: var(--gloss-edge), 0 4px 14px rgba(31,157,85,.32); }
-.btn.secondary { background-color: var(--glass-inner); background-image: var(--gloss); color: var(--ink); text-shadow: none; box-shadow: var(--gloss-edge), 0 2px 10px rgba(16,26,38,.08); }
-.sosbig { background-color: var(--danger); background-image: var(--gloss); border: 1px solid rgba(255,255,255,.25); box-shadow: var(--gloss-edge), 0 6px 18px rgba(227,38,27,.38); font-weight: 700; }
-.risk-pick button { background-image: var(--gloss) !important; box-shadow: var(--gloss-edge), 0 2px 8px rgba(16,26,38,.12); font-weight: 700; }
-.opt, .presets .opt, .dnav button, .fchip, .stat { background-image: var(--gloss); box-shadow: var(--gloss-edge), 0 2px 10px rgba(16,26,38,.06); }
-.fchip.sel, .ctl.on, #mapMini .mini.on { background-image: var(--gloss); box-shadow: var(--gloss-edge), 0 3px 12px rgba(16,26,38,.28); }
-.dsos { background-image: var(--gloss); box-shadow: var(--gloss-edge), 0 6px 18px rgba(227,38,27,.38); }
-.mini, .tile, .close, .pback, .dclose { background-image: var(--gloss); }
-.back { background-image: var(--gloss); }
-.btn:active, .opt:active, .fchip:active, .mini:active { filter: brightness(.95); }
+
+/* Barres et surfaces flottantes : simple liseré de lumière en plus */
+#toolbar, #drawer, .tile, .sheet, .mini, .legend, .modal-card { box-shadow: var(--rim), var(--glass-shadow); }
+
+/* Boutons d'action : couleur un peu translucide, liseré clair, lueur douce */
+.btn { background: var(--sheen), rgba(31,111,235,.88); border: 1px solid rgba(255,255,255,.22); box-shadow: var(--rim), 0 3px 12px rgba(31,111,235,.22); font-weight: 600; }
+.btn.danger { background: var(--sheen), rgba(227,38,27,.88); box-shadow: var(--rim), 0 3px 12px rgba(227,38,27,.22); }
+.btn.ok { background: var(--sheen), rgba(31,157,85,.88); box-shadow: var(--rim), 0 3px 12px rgba(31,157,85,.22); }
+.btn.secondary { background: var(--sheen), var(--glass-inner); color: var(--ink); border-color: rgba(255,255,255,.6); box-shadow: var(--rim), var(--lift); }
+.sosbig { background: var(--sheen), rgba(227,38,27,.9); border: 1px solid rgba(255,255,255,.22); box-shadow: var(--rim), 0 4px 16px rgba(227,38,27,.28); font-weight: 600; }
+.risk-pick button { box-shadow: var(--rim), var(--lift); font-weight: 600; }
+.close, .pback, .dclose { background: var(--sheen), rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.6); box-shadow: var(--rim); }
+.back { background: var(--sheen), var(--ink-glass); }
+
+/* Barre du bas : l'élément actif garde un fond clair, son icône et son texte passent en bleu */
+.ctl { transition: color .15s, background-color .15s; }
+.ctl .i { display: grid; place-items: center; width: 40px; height: 30px; border-radius: 999px; transition: background-color .15s; }
+.ctl.on { background: rgba(255,255,255,.55); color: var(--sel); box-shadow: var(--rim); }
+.ctl.on .i { background: var(--sel-soft); }
+
+/* Petits boutons de la carte (3D, Moi, plein écran) : ronds, la 3D active s'écrit en bleu */
+#mapMini .mini { border-radius: 50%; background: var(--sheen), var(--glass); }
+#mapMini .mini.on { background: var(--sheen), rgba(255,255,255,.78); color: var(--sel); }
+
+/* Choix de fond de carte et de calques : l'icône du choix actif passe en bleu */
+.opt { background: var(--sheen), var(--glass-inner); border: 1px solid rgba(255,255,255,.6); box-shadow: var(--rim), var(--lift); }
+.opt .i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(16,26,38,.06); color: var(--muted); transition: background-color .15s, color .15s; }
+.opt.sel { background: var(--sheen), rgba(255,255,255,.85); border-color: rgba(10,124,255,.35); box-shadow: var(--rim), 0 0 0 1px rgba(10,124,255,.25), var(--lift); }
+.opt.sel .i { background: var(--sel); color: #fff; }
+.presets .opt { border-color: rgba(255,255,255,.6); }
+
+/* Pastilles des filtres : la pastille de couleur s'allume quand la catégorie est affichée */
+.fchip { background: var(--sheen), rgba(255,255,255,.38); border: 1px solid rgba(255,255,255,.6); color: var(--muted); box-shadow: var(--rim); font-weight: 600; }
+.fchip i { opacity: 1; background: transparent !important; box-shadow: inset 0 0 0 2px rgba(16,26,38,.25); }
+.fchip.sel { background: var(--sheen), rgba(255,255,255,.85); color: var(--ink); border-color: rgba(10,124,255,.30); box-shadow: var(--rim), 0 0 0 1px rgba(10,124,255,.22), var(--lift); }
+.fchip.sel i { background: var(--dot, var(--sel)) !important; box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 0 0 4px rgba(16,26,38,.10); }
+.fchip:not(:has(i)).sel { color: var(--sel); }
+
+/* Menu latéral : chaque rubrique a son icône dans une bulle de couleur */
+.dnav button { background: var(--sheen), var(--glass-inner); border: 1px solid rgba(255,255,255,.6); box-shadow: var(--rim), var(--lift); }
+.dnav button > span:first-child { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; color: #fff; }
+.dnav button[data-go=alertes] > span:first-child { background: #f08c00; }
+.dnav button[data-go=avalanches] > span:first-child { background: var(--sel); }
+.dnav button[data-go=forfaits] > span:first-child { background: #7c3aed; }
+.dnav .ic { width: 24px; height: 24px; }
+.dsos { background: var(--sheen), rgba(227,38,27,.9); border: 1px solid rgba(255,255,255,.22); box-shadow: var(--rim), 0 4px 16px rgba(227,38,27,.28); }
+.dsos > span:first-child { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.22); }
+
+.stat { box-shadow: var(--rim); }
+.btn:active, .opt:active, .fchip:active, .mini:active, .ctl:active { filter: brightness(.96); }
