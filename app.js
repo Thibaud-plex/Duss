@@ -1115,7 +1115,7 @@
     const contacts = store.get('contacts', []);
     const me = store.get('me', '');
     $('#positionBody').innerHTML = `
-      <a class="sosbig" href="tel:112">🚨 Urgence : appeler le 112</a>
+      <a class="sosbig" href="tel:112"><span class="sosico">${window.I3V.svg('phone', 24)}</span>Urgence : appeler le 112</a>
       <div class="card" style="margin-top:12px"><h3>Envoyer ma position</h3>
         <p class="small">Récupère ta position GPS et prépare un message (SMS ou mail) pour les personnes ci-dessous. Le GPS marche sans réseau ; l'envoi du SMS demande un peu de signal.</p>
         <button class="btn ok block" id="sendPos">${window.I3V.svg('pin', 20)} Préparer le message avec ma position</button>

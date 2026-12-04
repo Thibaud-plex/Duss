@@ -355,3 +355,29 @@ h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 
 .stat { box-shadow: var(--rim); }
 .btn:active, .opt:active, .fchip:active, .mini:active, .ctl:active { filter: brightness(.96); }
+
+/* ================================================================
+   Grands boutons : même verre clair que le reste, texte et icône en couleur.
+   Bleu pour les actions habituelles, rouge pour les boutons d'urgence.
+   ================================================================ */
+:root { --sheen: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 70%); --red: #d81e16; }
+.btn, .btn.ok {
+  background: var(--sheen), rgba(255,255,255,.72); color: var(--sel); text-shadow: none;
+  border: 1px solid rgba(10,124,255,.22); box-shadow: var(--rim), var(--lift); font-weight: 600;
+}
+.btn.secondary { background: var(--sheen), rgba(255,255,255,.55); color: var(--ink); border-color: rgba(255,255,255,.65); }
+.btn.danger, .sosbig {
+  background: var(--sheen), rgba(227,38,27,.10); color: var(--red); text-shadow: none;
+  border: 1px solid rgba(227,38,27,.32); box-shadow: var(--rim), 0 2px 12px rgba(227,38,27,.12);
+}
+.sosbig { gap: 12px; font-weight: 700; }
+.sosico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--red); color: #fff; }
+
+/* « Retour à la carte » : bandeau de verre clair, texte bleu */
+.back { background: rgba(255,255,255,.66); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  color: var(--sel); border-top: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.85); font-weight: 600; }
+
+/* SOS du menu : verre clair, texte rouge, icône blanche dans une bulle rouge */
+.dsos { background: var(--sheen), rgba(255,255,255,.72); color: var(--red); border: 1px solid rgba(227,38,27,.32); box-shadow: var(--rim), 0 4px 16px rgba(227,38,27,.14); }
+.dsos > span:first-child { background: var(--red); color: #fff; }
+.dsos small { color: var(--ink); opacity: .6; }
