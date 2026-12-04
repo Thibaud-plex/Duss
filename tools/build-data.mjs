@@ -16,11 +16,20 @@ const OUT = path.join(ROOT, 'data');
 
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
 ];
 const C2C = 'https://api.camptocamp.org';
-const UA = { 'User-Agent': '3V-Securite/1.0 (appli perso, generation mensuelle)' };
+// Le serveur principal refuse (erreur 406) les demandes qui ne se présentent pas clairement :
+// nom d'appli + adresse du projet, page d'origine, et « Accept » large.
+const UA = {
+  'User-Agent': '3V-Securite/1.1 (appli perso de securite ski; https://github.com/Thibaud-plex/Duss; 1 requete par mois)',
+  Referer: 'https://github.com/Thibaud-plex/Duss',
+  Accept: '*/*'
+};
 
 async function getJSON(url, opts, ms) {
   const ctl = new AbortController();
@@ -32,17 +41,35 @@ async function getJSON(url, opts, ms) {
   } finally { clearTimeout(t); }
 }
 
-async function osm() {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Les serveurs OpenStreetMap publics sont souvent saturés : on essaie chacun, puis on recommence
+// jusqu'à 4 fois en attendant de plus en plus longtemps (environ 6 minutes au total).
+async function osm(maxRounds) {
   const body = 'data=' + encodeURIComponent(L.overpassQuery(L.BBOX));
-  for (const url of OVERPASS) {
-    try {
-      console.log('OpenStreetMap :', url);
-      const j = await getJSON(url, { method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 180000);
-      if (j.elements && j.elements.length > 100) return j;
-      throw new Error('réponse vide');
-    } catch (e) { console.warn('  échec :', e.message); }
+  const refused = new Set();
+  const waits = [0, 120000]; // peu d'essais : insister fait bannir par les serveurs
+  for (let round = 0; round < Math.min(maxRounds || 9, waits.length); round++) {
+    if (waits[round]) { console.log(`Nouvel essai dans ${waits[round] / 1000} s…`); await sleep(waits[round]); }
+    for (const url of OVERPASS) {
+      if (refused.has(url)) continue;
+      try {
+        console.log('OpenStreetMap :', url);
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 180000);
+        const r = await fetch(url, { method: 'POST', body, signal: ctl.signal,
+          headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' } }).finally(() => clearTimeout(t));
+        const text = await r.text();
+        if (r.status === 406 || r.status === 429) refused.add(url);
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' — ' + text.replace(/\s+/g, ' ').slice(0, 160));
+        let j;
+        try { j = JSON.parse(text); } catch (e) { throw new Error('réponse non lisible — ' + text.replace(/\s+/g, ' ').slice(0, 160)); }
+        if (j.elements && j.elements.length > 100) { console.log(`  OK : ${j.elements.length} éléments`); return j; }
+        throw new Error('réponse vide' + (j.remark ? ' — ' + j.remark : ''));
+      } catch (e) { console.warn('  échec :', e.message); }
+    }
   }
-  throw new Error('Aucun serveur OpenStreetMap n’a répondu');
+  throw new Error('Aucun serveur OpenStreetMap n’a répondu. Voir LISEZMOI : « Si l’action échoue ».');
 }
 
 async function routes() {
@@ -71,9 +98,18 @@ async function save(name, obj) {
 
 await mkdir(OUT, { recursive: true });
 // Option : node tools/build-data.mjs export-overpass.json  (réponse Overpass déjà téléchargée)
-const local = process.argv[2];
-const raw = local ? JSON.parse(await (await import('node:fs/promises')).readFile(local, 'utf8')) : await osm();
+const { existsSync } = await import('node:fs');
+const manual = path.join(ROOT, 'tools', 'overpass.json');
+const readJSON = async f => JSON.parse(await (await import('node:fs/promises')).readFile(f, 'utf8'));
+let raw;
+if (process.argv[2]) raw = await readJSON(process.argv[2]);
+else if (existsSync(manual)) {
+  // Un export fait à la main existe : on tente quand même les serveurs (un seul passage), sinon on s'en sert
+  try { raw = await osm(1); }
+  catch (e) { console.log('Utilisation du fichier tools/overpass.json'); raw = await readJSON(manual); }
+} else raw = await osm();
 const d = L.osmToGeoJSON(raw);
+const marks = L.landmarksFrom(raw);
 const hull = L.domainFrom(d);
 L.enrich(d, hull ? L.bufferHull(hull, 2500) : null);
 let rt = null;
@@ -84,11 +120,13 @@ await save('lifts.geojson', d.lifts);
 await save('pistes.geojson', d.pistes);
 await save('freeride.geojson', d.freeride);
 await save('peaks.geojson', d.peaks);
+await save('landmarks.geojson', marks);
 if (rt) await save('routes.geojson', rt);
 if (hull) await save('domain.json', L.roundCoords(hull));
 await save('meta.json', {
   built: new Date().toISOString(),
-  counts: { pistes: d.pistes.features.length, lifts: d.lifts.features.length, freeride: d.freeride.features.length, peaks: d.peaks.features.length, routes: rt ? rt.features.length : 0 },
-  routes: !!rt
+  counts: { pistes: d.pistes.features.length, lifts: d.lifts.features.length, freeride: d.freeride.features.length, peaks: d.peaks.features.length, landmarks: marks.features.length, routes: rt ? rt.features.length : 0 },
+  routes: !!rt,
+  landmarks: marks.features.length > 0
 });
 console.log('Terminé.');
