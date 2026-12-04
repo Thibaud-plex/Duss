@@ -216,3 +216,71 @@ body.fs .maplibregl-ctrl-bottom-left, body.fs .maplibregl-ctrl-bottom-right { bo
 .maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate) { position: absolute; width: 0; height: 0; overflow: hidden; box-shadow: none; }
 .maplibregl-ctrl-attrib-button { background-repeat: no-repeat; background-position: center top; }
 .card h3 .ic, .block h3 .ic { display: inline-block; vertical-align: -4px; margin-right: 6px; }
+
+/* ================================================================
+   Thème « verre dépoli » appliqué à toute l'interface
+   (même recette que la barre du bas : blanc translucide + flou + liseré clair)
+   ================================================================ */
+:root {
+  --glass: rgba(255,255,255,.62);          /* barres, tuiles, boutons flottants */
+  --glass-strong: rgba(255,255,255,.78);   /* fiches et fenêtres pleines de texte : plus opaque pour rester lisible */
+  --glass-inner: rgba(255,255,255,.52);    /* éléments posés sur du verre (pas de second flou) */
+  --glass-edge: rgba(255,255,255,.72);
+  --glass-blur: blur(18px) saturate(1.6);
+  --glass-shadow: 0 6px 24px rgba(16,26,38,.22);
+  --glass-dark: rgba(16,26,38,.72);
+  --ink-glass: rgba(16,26,38,.88);
+  --line: rgba(16,26,38,.10);
+}
+.glass, .tile, .legend, .sheet, .mini, .modal-card {
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+}
+
+/* Bandeau du haut et légende */
+.tile { background: var(--glass); border-radius: 18px; }
+.tile .big { background: rgba(16,26,38,.07); }
+.legend { background: var(--glass); border-radius: 14px; }
+
+/* Messages flottants : verre sombre */
+.hint, .toast { background: var(--glass-dark); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid rgba(255,255,255,.14); }
+
+/* Fiches (piste, remontée, point touché, calques, filtres) : carte flottante au-dessus de la barre */
+.sheet { left: 8px; right: 8px; border-radius: 24px; background: var(--glass-strong); padding: 16px 14px 18px; }
+.close, .pback, .dclose { background: rgba(16,26,38,.08); border: 1px solid rgba(255,255,255,.5); }
+
+/* Éléments posés sur le verre */
+.stat, .opt, .hour, .msg, .btn.secondary, .presets .opt {
+  background: var(--glass-inner); border: 1px solid rgba(255,255,255,.7); color: var(--ink);
+}
+.opt { border-width: 2px; }
+.opt.sel { background: rgba(255,255,255,.9); border-color: var(--ink-glass); box-shadow: 0 2px 12px rgba(16,26,38,.14); }
+.stat.warn { background: rgba(255,154,46,.20); } .stat.danger, .hour.bad { background: rgba(227,38,27,.16); }
+.fchip { background: var(--glass-inner); border: 1.5px solid rgba(16,26,38,.14); }
+.fchip.sel { background: var(--ink-glass); border-color: transparent; color: #fff; }
+textarea, input[type=text], input[type=password] { background: rgba(255,255,255,.72); border: 1.5px solid rgba(16,26,38,.16); }
+.note { background: rgba(255,154,46,.16); } .note.red { background: rgba(227,38,27,.12); } .note.blue { background: rgba(31,111,235,.12); }
+.block { border-top-color: var(--line); }
+
+/* Pages (Alertes, Avalanches, Forfaits, SOS, Météo) : la carte reste visible, floutée, derrière */
+.panel { background: rgba(214,223,231,.45); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); }
+.panel > header { background: var(--glass); border-bottom: 1px solid var(--glass-edge); box-shadow: 0 4px 18px rgba(16,26,38,.08); }
+.card { background: var(--glass-strong); border: 1px solid var(--glass-edge); border-radius: 20px; box-shadow: 0 4px 18px rgba(16,26,38,.10); }
+.back { background: var(--ink-glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-top: 1px solid rgba(255,255,255,.15); }
+.price-row, .contact, .alert { border-bottom-color: var(--line); }
+
+/* Fenêtres (bienvenue, confirmations) */
+.modal { background: rgba(10,16,24,.30); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.modal-card { background: var(--glass-strong); border-radius: 24px; }
+
+/* Volet latéral : mêmes réglages */
+#drawer { background: var(--glass); }
+.dnav button { background: var(--glass-inner); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 2px 10px rgba(16,26,38,.06); }
+.dsos { background: rgba(227,38,27,.92); border: 1px solid rgba(255,255,255,.25); }
+.mini { background: var(--glass); }
+
+/* Navigateurs sans flou : version opaque, toujours lisible */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tile, .legend, .sheet, .card, .modal-card, .panel > header, #drawer, .mini { background: rgba(255,255,255,.96); }
+  .panel { background: #eef1f5; }
+}
