@@ -188,7 +188,7 @@
       state.demContour = new mlcontour.DemSource({ url: URLS.dem, encoding: 'terrarium', maxzoom: 14, worker: true, cacheSize: 80 });
       state.demContour.setupMaplibre(maplibregl);
       contourUrl = state.demContour.contourProtocolUrl({
-        thresholds: { 10: [200, 1000], 11: [100, 500], 12: [100, 500], 13: [50, 250], 14: [20, 100], 15: [10, 50] },
+        thresholds: { 10: [200, 1000], 11: [100, 500], 12: [100, 500], 13: [50, 250], 14: [20, 100] },
         elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours'
       });
     } catch (e) { contourUrl = null; }
@@ -197,7 +197,7 @@
     const dom = store.get('domain', null);
     const map = new maplibregl.Map({
       container: 'map',
-      center: L.CENTER, zoom: 11, pitch: 0, maxPitch: 80, minZoom: 9.5,
+      center: L.CENTER, zoom: 11, pitch: 0, maxPitch: 72, minZoom: 9.5, maxZoom: 18,
       // Fluidité : l'écran de l'iPhone a 3 pixels par point ; 2 suffisent à l'œil et allègent le travail de la carte d'environ moitié
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       fadeDuration: 0, renderWorldCopies: false, maxTileCacheZoomLevels: 6,
@@ -217,7 +217,7 @@
           slopesIgn: { type: 'raster', tiles: [LAYERS_IGN.slopes], tileSize: 256, maxzoom: 17, attribution: attrIGN },
           slopesCalc: { type: 'raster', tiles: ['slope://{z}/{x}/{y}'], tileSize: 256, minzoom: 10, maxzoom: 14 },
           traces: { type: 'raster', tiles: [LAYERS_IGN.traces], tileSize: 256, maxzoom: 18, attribution: attrIGN }
-        }, contourUrl ? { contours: { type: 'vector', tiles: [contourUrl], minzoom: 11, maxzoom: 15 } } : {}),
+        }, contourUrl ? { contours: { type: 'vector', tiles: [contourUrl], minzoom: 11, maxzoom: 14 } } : {}),
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#dfe6ec' } },
           { id: 'relief', type: 'color-relief', source: 'demHill', paint: { 'color-relief-color': HYPSO, 'color-relief-opacity': 1 } },
@@ -1242,6 +1242,10 @@
     state.is3d = on;
     $('#lbl3d').textContent = on ? '3D' : '2D';
     $('#btn3d').classList.toggle('on', on);
+    // Fluidité en 3D : le relief demande beaucoup plus de calcul ; 1,5 pixel par point reste net sur un iPhone
+    if (!document.body.classList.contains('eco') && (window.devicePixelRatio || 1) >= 2) {
+      try { map.setPixelRatio(on ? 1.5 : Math.min(window.devicePixelRatio || 1, 2)); } catch (e) { /* ancienne version */ }
+    }
     if (on) {
       map.setTerrain({ source: 'dem', exaggeration: 1.5 });
       // On attend que le relief soit chargé, puis on place la caméra au-dessus du sol réel
