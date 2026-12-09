@@ -921,6 +921,7 @@
       <a class="btn secondary block" href="https://www.les3vallees.com/en/live/webcams" target="_blank" rel="noopener">Toutes les webcams des 3 Vallées</a>
       <p class="muted small">Images du site officiel Les 3 Vallées.</p></div>`;
   }
+  function fitSF() { if (state.sfFit) state.sfFit(); }
   function renderMeteoSF() {
     const box = $('#meteoInner');
     const slug = state.sfResort || sfNearest(), alt = store.get('sfAlt', 'mid');
@@ -931,17 +932,22 @@
         <div class="seg small-seg">${SF_ALT.map(([k, t]) => `<button data-alt="${k}" class="${k === alt ? 'on' : ''}">${t}</button>`).join('')}</div>
         ${navigator.onLine === false ? '<div class="note">Pas de réseau : Snow-Forecast a besoin d’internet. Les dernières prévisions enregistrées sont dans l’onglet Météo-France.</div>' : ''}
         <div class="sfhead"><b>${esc(name)}</b><span>${{ top: 'haut du domaine', mid: 'milieu du domaine', bot: 'bas du domaine' }[alt]} · 5 jours</span></div>
-        <div class="sfwrap" id="sfWrap"><iframe id="sfFrame" title="Prévisions Snow-Forecast ${esc(name)}" src="https://www.snow-forecast.com/resorts/${slug}/forecasts/feed/${alt}/m" width="469" height="324" scrolling="no" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <div class="sfwrap" id="sfWrap"><iframe id="sfFrame" title="Prévisions Snow-Forecast ${esc(name)}" src="https://www.snow-forecast.com/resorts/${slug}/forecasts/feed/${alt}/m" width="500" height="324" scrolling="no" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         <p class="small" style="text-align:center"><a href="${page}" target="_blank" rel="noopener">Prévisions ${esc(name)} sur Snow-Forecast.com</a></p>
         <a class="btn secondary block" href="${page}" target="_blank" rel="noopener">Ouvrir la prévision complète (6 jours)</a>
       </div>
       <div class="note blue small">Les alertes de sécurité de Duss (vent, plaques, jour blanc, neige fraîche) restent calculées avec Météo-France, à l’altitude exacte où tu te trouves : voir l’onglet Météo-France.</div>`;
     // Le module de Snow-Forecast ne peut pas être restylé (il vient de leur site) : on n'en garde que le tableau,
     // sans le bandeau gris du haut ni la ligne d'observation du bas, et on l'agrandit à la largeur de l'écran.
-    const CROP = { top: 31, left: 4, w: 460, h: 140 };
-    const fit = () => { const w = $('#sfWrap'); if (!w) return; const k = w.clientWidth / CROP.w; const f = $('#sfFrame');
-      f.style.transform = `scale(${k}) translate(${-CROP.left}px, ${-CROP.top}px)`; w.style.height = Math.ceil(CROP.h * k) + 'px'; };
+    // Zoom limité (sur un grand écran, le tableau ne doit pas devenir géant) et cadre centré.
+    const CROP = { top: 40, left: 8, w: 474, h: 140 };
+    const fit = () => { const w = $('#sfWrap'); if (!w) return; const f = $('#sfFrame');
+      w.style.width = ''; const k = Math.min(w.clientWidth / CROP.w, 1.4);
+      w.style.width = Math.floor(CROP.w * k) + 'px'; w.style.height = Math.floor(CROP.h * k) + 'px';
+      f.style.transform = `scale(${k}) translate(${-CROP.left}px, ${-CROP.top}px)`; };
     fit(); requestAnimationFrame(fit);
+    if (!state.sfFitBound) { state.sfFitBound = true; window.addEventListener('resize', () => { if ($('#sfWrap')) fitSF(); }); }
+    state.sfFit = fit;
     box.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { state.sfResort = b.dataset.sf; renderMeteoSF(); });
     box.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => { store.set('sfAlt', b.dataset.alt); renderMeteoSF(); });
     // la tuile météo et les alertes restent à jour en arrière-plan
