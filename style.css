@@ -411,3 +411,83 @@ h2, h3 { font-weight: 600; letter-spacing: -.01em; }
   transition: top .18s ease; }
 .dl-thumb.drag { transition: none; transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) { .dl-thumb { transition: none; } }
+
+/* ================================================================
+   Nouvelles fonctions : bandeau en direct, danger du jour, boussole, carnet, économie
+   ================================================================ */
+/* Bandeau en direct (sous le bandeau du haut, à gauche) */
+#liveBar { position: absolute; z-index: 6; left: 8px; top: calc(var(--safe-t) + 84px); max-width: calc(100% - 150px); padding: 8px 12px;
+  border-radius: 16px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge); box-shadow: var(--rim), var(--glass-shadow); }
+#liveBar .lv-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+#liveBar .lv-main b { font-size: 26px; font-weight: 700; line-height: 1; }
+#liveBar .lv-main span { font-size: 14px; font-weight: 500; }
+#liveBar .lv-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 13px; color: var(--muted); }
+#liveBar .lv-sub .ic { display: inline-block; vertical-align: -3px; }
+#lvDay.late { color: #b45309; font-weight: 600; }
+#liveBar.orange { box-shadow: var(--rim), inset 4px 0 0 #ff8c00, var(--glass-shadow); }
+#liveBar.red { box-shadow: var(--rim), inset 4px 0 0 #e3003c, var(--glass-shadow); }
+#liveBar.red .lv-main b { color: #d0002f; } #liveBar.orange .lv-main b { color: #c46a00; }
+#liveBar em { font-style: normal; font-weight: 600; font-size: 12.5px; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.t-red { background: rgba(227,0,60,.14); color: #c8002f; } .t-or { background: rgba(255,140,0,.16); color: #b45309; }
+#lvRec { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(227,0,60,.3); background: rgba(255,255,255,.7); color: #c8002f;
+  border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; min-height: 30px; }
+#lvRec i { width: 9px; height: 9px; border-radius: 50%; background: #e3003c; animation: recblink 1.4s infinite; }
+@keyframes recblink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { #lvRec i { animation: none; } }
+body.fs #liveBar { top: calc(var(--safe-t) + 10px); }
+
+/* Légende du danger */
+#dangerLegend { top: calc(var(--safe-t) + 136px); }
+#slopeLegend:not(.hidden) ~ #dangerLegend { top: calc(var(--safe-t) + 176px); }
+.legend i.hatch { background: repeating-linear-gradient(45deg, #ff8c00 0 3px, transparent 3px 6px); border: 1px solid #ff8c00; }
+#dangerLegend span { display: flex; align-items: center; gap: 6px; }
+
+/* Rose des orientations (page Avalanches) */
+.rose { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; margin: 12px 0; }
+.rose button { height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.65); background: var(--sheen), rgba(255,255,255,.5);
+  box-shadow: var(--rim); font-weight: 700; font-size: 15px; color: var(--muted); }
+.rose button.sel { background: #e3003c; color: #fff; border-color: rgba(255,255,255,.4); box-shadow: var(--rim), 0 3px 10px rgba(227,0,60,.3); }
+.rose .rose-c { font-size: 11.5px; font-weight: 600; color: var(--ink); border-radius: 50%; }
+.dalt label { font-size: 13px; font-weight: 600; }
+.dalt input { width: 100%; margin-top: 4px; }
+label.lee { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+label.lee input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--sel); }
+
+/* Boussole */
+.cmp { display: flex; align-items: center; gap: 18px; margin: 8px 0 12px; }
+.cmp-dial { position: relative; flex: none; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sheen), rgba(255,255,255,.6); border: 1px solid var(--glass-edge); box-shadow: var(--rim), var(--lift); }
+.cmp-arrow { color: var(--sel); transition: transform .25s ease-out; display: grid; place-items: center; }
+.cmp-n { position: absolute; top: 50%; left: 50%; margin: -9px 0 0 -6px; font-weight: 700; color: #e3003c; transform: translateY(-62px); transition: transform .25s ease-out; }
+.cmp-name { font-weight: 600; font-size: 17px; margin: 0 0 4px; }
+.cmp-dist { font-size: 15px; margin: 0 0 6px; }
+@media (max-width: 380px) { .cmp { flex-direction: column; align-items: stretch; } .cmp-dial { margin: 0 auto; } }
+
+/* Carnet */
+.card.out { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 4px 12px; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.out-d b, .out-s b { display: block; font-size: 16px; } .out-d small, .out-s small { color: var(--muted); font-size: 13px; }
+.out-s { text-align: right; }
+.out-r { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; color: #14202e; }
+.out-n { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+
+/* Menu : couleurs des nouvelles rubriques */
+.dnav button[data-go=carnet] > span:first-child { background: #0f766e; }
+.dnav button[data-x=compass] > span:first-child { background: #475569; }
+.dnav button[data-x=eco] > span:first-child { background: #9aa6b2; }
+.dnav button[data-x=eco].on > span:first-child { background: #16a34a; }
+.dnav button[data-x=eco].on small { color: #15803d; opacity: 1; }
+
+/* Économie de batterie : carte assombrie (les pixels sombres consomment moins sur les écrans OLED) */
+#ecoShade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(8,12,18,.38); }
+body.eco #logoBtn::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 2px #fff; }
+#logoBtn { position: relative; }
+
+input[type=number], input[type=time] { min-height: 46px; padding: 10px 12px; border-radius: 12px; font: inherit; font-size: 16px; color: var(--ink);
+  background: rgba(255,255,255,.72); border: 1.5px solid rgba(16,26,38,.16); }
+input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(10,124,255,.35); outline-offset: 1px; border-color: var(--sel); }
+/* Bandeau en direct : en bas à gauche, au-dessus de la barre (plus de place, à portée du pouce) */
+#liveBar { top: auto; bottom: calc(var(--tab-h) + var(--safe-b) + 34px); max-width: calc(100% - 84px); }
+body.fs #liveBar { top: auto; bottom: calc(var(--safe-b) + 34px); }
+#liveBar .lv-sub { flex-wrap: wrap; } #liveBar .lv-sub > * { white-space: nowrap; }
+#liveBar:not(.hidden) ~ #hint { display: none; }

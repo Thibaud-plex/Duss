@@ -295,6 +295,62 @@
     return { slope, aspect };
   };
 
+  // ---------- Orientations (8 secteurs), dans l'ordre du bulletin avalanche
+  L.ASP = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  L.ASP_FR = { N: 'N', NE: 'NE', E: 'E', SE: 'SE', S: 'S', SW: 'SO', W: 'O', NW: 'NO' };
+  L.octant = deg => Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+  L.aspMask = codes => (codes || []).reduce((m, c) => m | (1 << L.ASP.indexOf(c)), 0);
+
+  // Vent des 48 dernières heures : direction dominante (pondérée par la force) et pentes « sous le vent »
+  // Le vent transporte la neige à partir d'environ 15-20 km/h ; elle s'accumule en plaques sur le versant opposé.
+  L.windLee = function (H, cur) {
+    if (!H || !H.wind_speed_10m || !H.wind_direction_10m) return null;
+    let x = 0, y = 0, n = 0, max = 0;
+    for (let i = Math.max(0, cur - 48); i <= cur && i < H.wind_speed_10m.length; i++) {
+      const v = H.wind_speed_10m[i], d = H.wind_direction_10m[i], g = (H.wind_gusts_10m || [])[i] || v;
+      if (v == null || d == null) continue;
+      max = Math.max(max, g || 0);
+      if (v < 15) continue;
+      x += v * Math.sin(d * Math.PI / 180); y += v * Math.cos(d * Math.PI / 180); n++;
+    }
+    if (n < 3) return { from: null, max: Math.round(max), lee: [] };
+    const from = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+    const c = L.octant(from + 180);
+    return { from: Math.round(from), max: Math.round(max), lee: [(c + 7) % 8, c, (c + 1) % 8].map(k => L.ASP[k]) };
+  };
+
+  // Lever et coucher du soleil (calcul astronomique, sans réseau)
+  L.sunTimes = function (date, lat, lon) {
+    const rad = Math.PI / 180;
+    const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+    const n = Math.round(noon.getTime() / 864e5 + 2440587.5 - 2451545 + 0.0008);
+    const Js = n - lon / 360;
+    const M = (357.5291 + 0.98560028 * Js) % 360;
+    const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+    const lam = (M + C + 180 + 102.9372) % 360;
+    const Jt = 2451545 + Js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
+    const dec = Math.asin(Math.sin(lam * rad) * Math.sin(23.44 * rad));
+    const cw = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+    const w = Math.acos(Math.max(-1, Math.min(1, cw))) / rad;
+    const toDate = J => new Date((J - 2440587.5) * 864e5);
+    return { rise: toDate(Jt - w / 360), set: toDate(Jt + w / 360) };
+  };
+
+  // Cap (en degrés, 0 = nord) pour aller de a vers b ([lng, lat])
+  L.bearing = function (a, b) {
+    const r = Math.PI / 180, f1 = a[1] * r, f2 = b[1] * r, dl = (b[0] - a[0]) * r;
+    const y = Math.sin(dl) * Math.cos(f2), x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  };
+
+  // Stations et villages (centres approximatifs), pour la boussole
+  L.VILLAGES = [
+    ['Courchevel 1850', 6.6347, 45.4153], ['Courchevel Moriond', 6.6497, 45.3957], ['Courchevel Village', 6.6216, 45.4173],
+    ['La Tania', 6.5946, 45.4320], ['Méribel', 6.5658, 45.3967], ['Méribel-Mottaret', 6.5835, 45.3727],
+    ['Brides-les-Bains', 6.5680, 45.4500], ['Saint-Martin-de-Belleville', 6.5055, 45.3797], ['Les Menuires', 6.5373, 45.3236],
+    ['Val Thorens', 6.5800, 45.2979], ['Orelle (télécabine)', 6.5306, 45.2148]
+  ];
+
   // ---------- Camptocamp
   L.c2cTitle = function (doc) {
     const locs = doc.locales || [];

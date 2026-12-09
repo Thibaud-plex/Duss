@@ -57,6 +57,15 @@
 <div id="slopeLegend" class="legend hidden">
   <span><i style="background:#f2e600"></i>30°</span><span><i style="background:#ff8c00"></i>35°</span><span><i style="background:#e3001b"></i>40°</span><span><i style="background:#b0369f"></i>45°+</span>
 </div>
+<div id="dangerLegend" class="legend hidden">
+  <span><i style="background:#e3003c"></i>Danger du jour</span><span><i class="hatch"></i>Plaques à vent</span>
+</div>
+<!-- Bandeau en direct : pente sous les skis, lumière restante, enregistrement -->
+<div id="liveBar" class="hidden" role="status" aria-live="polite">
+  <div class="lv-main"><b id="lvSlope">—</b><span id="lvInfo"></span></div>
+  <div class="lv-sub"><span id="lvDay"></span><button id="lvRec" class="hidden" aria-label="Arrêter l'enregistrement"><i></i><span id="lvRecTxt">REC</span></button></div>
+</div>
+<div id="ecoShade" class="hidden" aria-hidden="true"></div>
 <p id="hint" class="hint">Touchez la carte pour connaître la pente</p>
 
 <!-- Fiche (piste, remontée, itinéraire, point touché, calques) -->
@@ -79,6 +88,11 @@
 <section id="panel-forfaits" class="panel hidden">
   <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2><span data-ico="ticket"></span>Forfaits</h2></header>
   <div class="panel-body" id="forfaitsBody"></div>
+  <button class="back" data-close>← Retour à la carte</button>
+</section>
+<section id="panel-carnet" class="panel hidden">
+  <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2><span data-ico="book"></span>Carnet de sorties</h2></header>
+  <div class="panel-body" id="carnetBody"></div>
   <button class="back" data-close>← Retour à la carte</button>
 </section>
 <section id="panel-position" class="panel hidden">
@@ -106,6 +120,9 @@
     <button data-go="alertes"><span data-ico="alert"></span><span>Alertes<small>vent, neige, visibilité, sorties récentes</small></span></button>
     <button data-go="avalanches"><span data-ico="avalanche"></span><span>Avalanches<small>niveau du jour, bulletin officiel</small></span></button>
     <button data-go="forfaits"><span data-ico="ticket"></span><span>Forfaits<small>prix publics de la saison</small></span></button>
+    <button data-go="carnet"><span data-ico="book"></span><span>Carnet de sorties<small>traces GPS, notes, souvenirs</small></span></button>
+    <button data-x="compass"><span data-ico="compass"></span><span>Boussole<small>retour vers une remontée ou une station</small></span></button>
+    <button data-x="eco" id="ecoBtn" aria-pressed="false"><span data-ico="battery"></span><span>Économie de batterie<small id="ecoSub">désactivée</small></span></button>
   </nav>
   <button class="dsos" data-go="position"><span data-ico="sos" data-size="28"></span><span>SOS<small>112 et ma position</small></span></button>
 </aside>
@@ -118,6 +135,7 @@
 <script src="icons.js"></script>
 <script src="lib.js"></script>
 <script src="filters.js"></script>
+<script src="extras.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

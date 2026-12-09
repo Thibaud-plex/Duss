@@ -1,4 +1,4 @@
-# 3V Sécurité : installation
+# Duss : installation
 
 Application web pour le hors-piste aux 3 Vallées : carte en relief en 2D et 3D, pentes dangereuses, pistes et remontées, itinéraires hors-piste, météo sur 5 heures, alertes, forfaits et partage de position.
 
@@ -34,11 +34,22 @@ Tant que le dossier `data` n'existe pas, l'appli utilise l'ancienne méthode, pl
 
 Si tu préfères le faire sur ton PC, installe Node.js, puis lance `node tools/build-data.mjs` dans le dossier de l'appli. Envoie ensuite le dossier `data` créé.
 
+### Le récap du soir (notification, facultatif)
+
+Chaque soir de décembre à avril, vers 17 h 20, GitHub peut envoyer la météo du lendemain sur ton téléphone et sur celui de ton frère : neige, vent et pentes à plaques probables, températures, plus un rappel du bulletin avalanche. Ça passe par **ntfy**, un service de notifications gratuit, sans compte.
+
+1. Invente un nom de canal difficile à deviner, par exemple `duss-thibaud-7f3k9q`. Toute personne qui connaît ce nom peut lire les messages, mais ils ne contiennent que la météo.
+2. Sur GitHub, va dans **Settings › Secrets and variables › Actions**, puis **New repository secret**. Comme nom, tape `NTFY_TOPIC`. Comme valeur, colle ton nom de canal, puis clique sur **Add secret**.
+3. Sur chaque téléphone, installe l'appli **ntfy** (App Store ou Play Store). Appuie sur **+** et abonne-toi au même nom de canal.
+4. Pour tester, va dans l'onglet **Actions**, choisis **Récap du soir**, puis **Run workflow**. La notification arrive en moins d'une minute.
+
+Si GitHub ne voit aucune activité sur le dépôt pendant 60 jours, il met en pause les tâches programmées. La mise à jour mensuelle des pistes suffit en général à l'éviter.
+
 ## 2. L'installer sur l'iPhone de ton frère
 
 1. Ouvre l'adresse dans **Safari**. Chrome sur iPhone ne permet pas l'installation.
 2. Appuie sur le bouton **Partager** (le carré avec une flèche), puis sur **Sur l'écran d'accueil**.
-3. L'icône « 3V Sécu » apparaît : elle s'ouvre en plein écran, comme une vraie appli.
+3. L’icône « Duss » apparaît : elle s'ouvre en plein écran, comme une vraie appli.
 4. Au premier lancement, accepte la **localisation** pour avoir la position GPS.
 5. En wifi : bouton **Calques › Enregistrer la carte pour le hors-ligne**. La carte reste alors disponible sans réseau.
 
@@ -68,6 +79,14 @@ Si la carte des pentes de l'IGN ne répond pas, l'appli calcule elle-même les p
 - **Coin bas droit de la carte** : 3D ou à plat, ta position, plein écran (le même bouton devient une croix pour en sortir).
 - **Filtres** : choisir les secteurs, les couleurs de pistes, les types de remontées, les tracés hors-piste, la difficulté maximale des itinéraires (curseur), les points de repère (lacs, refuges, gîtes, abris, cols, points de vue, lieux notables), le nombre de sommets affichés (curseur) et l'opacité de la carte des pentes (curseur). Trois raccourcis : « Tout », « Épuré » et « Hors-piste ». Le bouton Filtres devient foncé quand une partie de la carte est masquée.
 - **SOS** (en bas du menu) : appel au 112 et envoi de ta position.
+
+### Les fonctions de sécurité (menu en haut à gauche)
+
+- **Carte du danger du jour** (menu › Avalanches) : coche les orientations noircies dans la « rose des pentes » du bulletin, et l'altitude indiquée. La carte colore en rouge les pentes de plus de 30° qui correspondent. Les pentes sous le vent des 2 derniers jours apparaissent en hachures orange (plaques à vent probables). Pour l'afficher ou la masquer : bouton Fond de carte › Danger du jour. Elle s'affiche aussi aux niveaux 2 et 3 du curseur. La saisie reste valable environ 24 h.
+- **Pente en direct** : quand « Moi » est activé, un bandeau en bas à gauche donne la pente, l'orientation et l'altitude là où tu es. Il devient orange au-dessus de 30°, rouge au-dessus de 35°, et signale si tu es dans une zone du danger du jour. Il indique aussi le temps de jour restant, avec un rappel 1 h 30 avant le coucher du soleil.
+- **Boussole** : une flèche vers la remontée la plus proche (sa gare du bas) ou vers la station la plus proche, avec la distance et le dénivelé. C'est une direction à vol d'oiseau, pas un chemin à suivre.
+- **Économie de batterie** : carte en 2D, moins de détails, écran assombri, GPS moins fréquent. Un point vert sur le logo indique qu'elle est activée.
+- **Carnet de sorties** : enregistre la trace GPS d'une journée (distance, dénivelé, altitude max, risque du jour), avec une note. On peut revoir la trace sur la carte et l'exporter en GPX. Sur iPhone, l'enregistrement s'interrompt quand l'écran est verrouillé.
 
 ## 5. Pour modifier
 

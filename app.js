@@ -1,4 +1,4 @@
-/* app.js — 3V Sécurité : carte, détails, météo, alertes, forfaits, partage de position */
+/* app.js — Duss : carte, détails, météo, alertes, forfaits, partage de position */
 (function () {
   'use strict';
   const L = window.L3V;
@@ -245,8 +245,9 @@
     geo.on('geolocate', e => {
       state.pos = { lat: e.coords.latitude, lon: e.coords.longitude, alt: e.coords.altitude, acc: e.coords.accuracy, t: Date.now() };
       $('#btnLocate').classList.add('on');
+      if (window.X3V) window.X3V.onPosition(state.pos);
     });
-    geo.on('trackuserlocationend', () => $('#btnLocate').classList.remove('on'));
+    geo.on('trackuserlocationend', () => { $('#btnLocate').classList.remove('on'); if (window.X3V) window.X3V.onTrackingEnd(); });
     geo.on('error', () => toast('Position GPS indisponible. Autorise la localisation dans Réglages › Confidentialité.'));
 
     map.on('error', e => {
@@ -909,7 +910,9 @@
     }
     const snow = L.estimateSnow(s);
     const al = L.weatherAlerts(s);
+    if (window.X3V) window.X3V.onWeather(d, s);
     body.innerHTML = (offline ? '<div class="note">Hors-ligne : dernières prévisions enregistrées.</div>' : '') +
+      (window.X3V ? window.X3V.daylightCard(pl) : '') +
       (al.length ? `<div class="card" style="border:3px solid #e3261b"><h3>${window.I3V.svg('alert', 22)} À surveiller</h3>${al.map(a => `<div class="alert"><span class="lv" style="background:${['', '#ffe14d', '#ff9a2e', '#e3261b'][a.lvl]}"></span><span>${esc(a.t)}</span></div>`).join('')}</div>` : '') +
       `<div class="card"><div class="now"><span class="ic">${w0[0]}</span><span class="t">${Math.round(H.temperature_2m[c])}°</span>
         <span><b>${esc(w0[1])}</b> · ressenti ${H.apparent_temperature ? Math.round(H.apparent_temperature[c]) + '°' : '—'}</span></div>
@@ -1037,6 +1040,7 @@
       try { await showBERA(true); $('#beraMsg').textContent = 'Bulletin récupéré ✔'; }
       catch (e) { $('#beraMsg').textContent = 'Échec (' + e.message + '). La clé est peut-être fausse, ou le service refuse les appels depuis un navigateur. Utilise le lien vers le bulletin officiel.'; }
     };
+    if (window.X3V) window.X3V.renderDangerCard(body);
     showBERA(false).catch(() => {});
     renderWxAlerts();
     renderOutings();
@@ -1051,6 +1055,7 @@
       store.set('risk', { day: today, level: b.max, src: 'Bulletin Météo-France' + (b.date ? ' du ' + new Date(b.date).toLocaleDateString('fr-FR') : '') });
       updateRiskChip();
     }
+    if (window.X3V && b.dirs && b.dirs.length) window.X3V.fromBulletin(b);
     const box = $('#beraBox'); if (!box) return;
     const nice = { N: 'nord', NE: 'nord-est', E: 'est', SE: 'sud-est', S: 'sud', SW: 'sud-ouest', W: 'ouest', NW: 'nord-ouest' };
     box.innerHTML = `<div class="note blue"><b>Bulletin officiel :</b> risque ${b.r1 || '?'}${b.loc1 ? ' ' + esc(b.loc1) : ''}${b.r2 ? `, ${b.r2} ${esc(b.loc2 || '')}` : ''}.
@@ -1233,6 +1238,7 @@
         ${tog('contours', 'contours', 'Courbes', 'de niveau')}
         ${tog('traces', 'trail', 'Traces IGN', 'itinéraires hivernaux')}
         <button class="opt ${state.slopes ? 'sel' : ''}" data-slopes="1"><span class="i">${window.I3V.svg('slope', 28)}</span><span>Pentes<small>plus de 30°</small></span></button>
+        ${window.X3V ? window.X3V.layerOptionHTML() : ''}
       </div>
       <button class="btn block" id="btnOpenFilters">${window.I3V.svg('sliders', 20)} Pistes, remontées, hors-piste : choisir quoi afficher</button>
       <button class="btn secondary block" id="btnFrame">${window.I3V.svg('frame', 20)} Recadrer sur le domaine</button>
@@ -1242,6 +1248,7 @@
     body.querySelectorAll('[data-base]').forEach(b => b.onclick = () => { setBase(b.dataset.base); openLayers(); });
     body.querySelectorAll('[data-ly]').forEach(b => b.onclick = () => { setLayer(b.dataset.ly, !state.layers[b.dataset.ly]); openLayers(); });
     body.querySelector('[data-slopes]').onclick = () => { setSlopes(!state.slopes); openLayers(); };
+    if (window.X3V) window.X3V.bindLayerOption(body, openLayers);
     $('#btnFrame').onclick = () => { closeSheet(); frameDomain(state.is3d); };
     $('#btnOpenFilters').onclick = openFilters;
     $('#btnOffline').onclick = offlineDownload;
@@ -1268,6 +1275,7 @@
     if (name === 'meteo') renderMeteo();
     if (name === 'forfaits') renderForfaits();
     if (name === 'position') renderPosition();
+    if (name === 'carnet' && window.X3V) window.X3V.renderCarnet();
     if (name === 'alertes') {
       $('#alertesTitle').innerHTML = window.I3V.svg(ava ? 'avalanche' : 'alert') + (ava ? 'Avalanches' : 'Alertes');
       renderAlertes();
@@ -1298,6 +1306,7 @@
     f.sectors = sectors;
     applyFilters();
     if (state.is3d !== c.d3) set3D(c.d3, false);
+    if (window.X3V) window.X3V.onLevel(n);
     if (state.selected === 'filters' && !$('#sheet').classList.contains('hidden')) openFilters();
     updateLevelUI();
     if (!quiet) toast(c.label, 1800);
@@ -1453,10 +1462,12 @@
       Object.entries(state.layers).forEach(([k, v]) => setLayer(k, v));
       try {
         const c = state.map.getCenter(); const alt = await elevAt(c.lng, c.lat).catch(() => NaN);
-        const d = await getWeather(c.lng, c.lat, alt); updateWxChip(d, wxSummary(d));
+        const d = await getWeather(c.lng, c.lat, alt); const ws = wxSummary(d); updateWxChip(d, ws);
+        if (window.X3V) window.X3V.onWeather(d, ws);
       } catch (e) { $('#wxMain').textContent = 'Météo'; $('#wxSub').textContent = 'hors-ligne'; }
       showBERA(false).catch(() => {});
     });
+    if (window.X3V) window.X3V.init({ state, L, $, store, esc, toast, openSheet, closeSheet, openTab, elevations, elevAt, getWeather, wxSummary, set3D, setSlopes, setLayer, riskToday, localDay, URLS });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
