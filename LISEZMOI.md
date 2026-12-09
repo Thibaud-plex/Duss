@@ -69,11 +69,11 @@ Si la carte des pentes de l'IGN ne répond pas, l'appli calcule elle-même les p
 - **Filtres** : choisir les secteurs, les couleurs de pistes, les types de remontées, les tracés hors-piste, la difficulté maximale des itinéraires (curseur), les points de repère (lacs, refuges, gîtes, abris, cols, points de vue, lieux notables), le nombre de sommets affichés (curseur) et l'opacité de la carte des pentes (curseur). Trois raccourcis : « Tout », « Épuré » et « Hors-piste ». Le bouton Filtres devient foncé quand une partie de la carte est masquée.
 - **SOS** (en bas du menu) : appel au 112 et envoi de ta position.
 
-### Les fonctions de sécurité (menu en haut à gauche)
+### Les fonctions de sécurité
 
 - **Carte du danger du jour** (menu › Avalanches) : coche les orientations noircies dans la « rose des pentes » du bulletin, et l'altitude indiquée. La carte colore en rouge les pentes de plus de 30° qui correspondent. Les pentes sous le vent des 2 derniers jours apparaissent en hachures orange (plaques à vent probables). Pour l'afficher ou la masquer : bouton Fond de carte › Danger du jour. Elle s'affiche aussi aux niveaux 2 et 3 du curseur. La saisie reste valable environ 24 h.
 - **Pente en direct** : quand « Moi » est activé, un bandeau en bas à gauche donne la pente, l'orientation et l'altitude là où tu es. Il devient orange au-dessus de 30°, rouge au-dessus de 35°, et signale si tu es dans une zone du danger du jour. Il indique aussi le temps de jour restant, avec un rappel 1 h 30 avant le coucher du soleil.
-- **Boussole** : une flèche vers la remontée la plus proche (sa gare du bas) ou vers la station la plus proche, avec la distance et le dénivelé. C'est une direction à vol d'oiseau, pas un chemin à suivre.
+- **Boussole** (petite boussole en haut à droite de la carte, qui tourne avec la carte) : une aiguille vers la remontée la plus proche (sa gare du bas) ou vers la station la plus proche, avec la distance et le dénivelé. C'est une direction à vol d'oiseau, pas un chemin à suivre.
 - **Économie de batterie** : carte en 2D, moins de détails, écran assombri, GPS moins fréquent. Un point vert sur le logo indique qu'elle est activée.
 - **Carnet de sorties** : enregistre la trace GPS d'une journée (distance, dénivelé, altitude max, risque du jour), avec une note. On peut revoir la trace sur la carte et l'exporter en GPX. Sur iPhone, l'enregistrement s'interrompt quand l'écran est verrouillé.
 

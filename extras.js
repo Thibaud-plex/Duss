@@ -218,7 +218,10 @@
     } catch (e) { /* refus : on affichera la direction par rapport au nord */ }
     window.addEventListener('deviceorientationabsolute', onOrient);
     window.addEventListener('deviceorientation', onOrient);
+    if (cmp) closeCompass();
     cmp = { mode: store.get('cmpMode', 'lift'), target: null, watch: null, pos: state.pos && Date.now() - state.pos.t < 120e3 ? state.pos : null };
+    // Dès que la fiche de la boussole est fermée : on arrête le GPS de la boussole et on efface la ligne
+    cmp.check = setInterval(() => { if (state.selected !== 'compass' || $('#sheet').classList.contains('hidden')) closeCompass(); }, 400);
     state.selected = 'compass';
     renderCompass();
     if (navigator.geolocation) cmp.watch = navigator.geolocation.watchPosition(p => {
@@ -232,16 +235,39 @@
     window.removeEventListener('deviceorientationabsolute', onOrient);
     window.removeEventListener('deviceorientation', onOrient);
     if (cmp && cmp.watch != null) navigator.geolocation.clearWatch(cmp.watch);
+    if (cmp && cmp.check) clearInterval(cmp.check);
     cmp = null;
     if (map.getSource('compass')) map.getSource('compass').setData({ type: 'FeatureCollection', features: [] });
+  }
+  // Cadran : graduations tous les 15°, points cardinaux ; il tourne avec le téléphone pour que le N reste au nord
+  function dialSVG() {
+    let ticks = '';
+    for (let a = 0; a < 360; a += 15) {
+      const major = a % 90 === 0, mid = a % 45 === 0;
+      const r1 = 70, r2 = major ? 58 : mid ? 62 : 65;
+      const x = Math.sin(a * Math.PI / 180), y = -Math.cos(a * Math.PI / 180);
+      ticks += `<line x1="${80 + x * r1}" y1="${80 + y * r1}" x2="${80 + x * r2}" y2="${80 + y * r2}" class="${major ? 'tk-M' : 'tk'}"/>`;
+    }
+    const lab = (t, a, cls) => { const x = 80 + Math.sin(a * Math.PI / 180) * 47, y = 80 - Math.cos(a * Math.PI / 180) * 47; return `<text x="${x}" y="${y}" class="${cls}" transform="rotate(${a} ${x} ${y})">${t}</text>`; };
+    return `<svg viewBox="0 0 160 160" class="cmp-svg" aria-hidden="true">
+      <circle cx="80" cy="80" r="76" class="cmp-ring"/>
+      <g id="cmpDialG" class="cmp-rot">${ticks}${lab('N', 0, 'lb-N')}${lab('E', 90, 'lb')}${lab('S', 180, 'lb')}${lab('O', 270, 'lb')}</g>
+      <path d="M80 1 86 11H74z" class="cmp-index"/>
+      <g id="cmpNeedle" class="cmp-rot">
+        <path d="M80 20 87 80H73z" class="nd-f"/><path d="M80 20 80 80H73z" class="nd-fs"/>
+        <path d="M73 80h14l-7 52z" class="nd-b"/>
+        <circle cx="80" cy="80" r="7.5" class="nd-c"/><circle cx="80" cy="80" r="2.6" class="nd-c2"/>
+      </g></svg>`;
   }
   function renderCompass() {
     A.openSheet(`<h2>${svg('compass', 24)} Boussole</h2>
       <div class="fchips cmp-modes"><button class="fchip ${cmp.mode === 'lift' ? 'sel' : ''}" data-cm="lift">Remontée la plus proche</button><button class="fchip ${cmp.mode === 'village' ? 'sel' : ''}" data-cm="village">Station la plus proche</button></div>
-      <div class="cmp"><div class="cmp-dial"><span class="cmp-n" id="cmpN">N</span><div class="cmp-arrow" id="cmpArrow">${'<svg viewBox="0 0 40 80" width="64" height="128"><path d="M20 2 36 40H24v36h-8V40H4z" fill="currentColor"/></svg>'}</div></div>
-        <div><p class="cmp-name" id="cmpName">Recherche de ta position…</p><p class="cmp-dist" id="cmpDist"></p><p class="muted small" id="cmpInfo"></p></div></div>
-      <p class="note red small">Direction à vol d’oiseau : ne descends jamais tout droit dans une pente inconnue. Suis le terrain, les pistes balisées ou ta trace de montée.</p>`);
+      <div class="cmp"><div class="cmp-dial" id="cmpDial">${dialSVG()}</div>
+        <div><p class="cmp-name" id="cmpName">Recherche de ta position…</p><p class="cmp-dist" id="cmpDist"></p><p class="cmp-ok hidden" id="cmpOk">Droit devant</p><p class="muted small" id="cmpInfo"></p></div></div>
+      <p class="note red small">Direction à vol d’oiseau : ne descends jamais tout droit dans une pente inconnue. Suis le terrain, les pistes balisées ou ta trace de montée.</p>
+      <button class="btn secondary block" id="cmpNorth">${svg('compass', 20)} Remettre la carte au nord</button>`);
     $('#sheetBody').querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { cmp.mode = b.dataset.cm; store.set('cmpMode', cmp.mode); cmp.target = null; renderCompass(); if (cmp.pos) pickTarget(); });
+    $('#cmpNorth').onclick = () => map.easeTo({ bearing: 0, duration: 600 });
   }
   async function pickTarget() {
     const here = [cmp.pos.lon, cmp.pos.lat];
@@ -277,9 +303,11 @@
     const here = [cmp.pos.lon, cmp.pos.lat], t = cmp.target;
     const brg = L.bearing(here, t.pt), d = L.haversine(here, t.pt);
     const rel = heading != null ? brg - heading : brg;
-    const arrow = $('#cmpArrow'); if (!arrow) return;
-    arrow.style.transform = `rotate(${rel}deg)`;
-    $('#cmpN').style.transform = `rotate(${heading != null ? -heading : 0}deg) translateY(-62px)`;
+    const needle = $('#cmpNeedle'); if (!needle) return;
+    needle.style.transform = `rotate(${rel}deg)`;
+    $('#cmpDialG').style.transform = `rotate(${heading != null ? -heading : 0}deg)`;
+    const ahead = heading != null && Math.abs(((rel % 360) + 540) % 360 - 180) < 12;
+    $('#cmpDial').classList.toggle('ok', ahead); $('#cmpOk').classList.toggle('hidden', !ahead);
     $('#cmpName').textContent = t.name;
     const hereAlt = Number.isFinite(cmp.pos.alt) && cmp.pos.alt ? cmp.pos.alt : (live && live.alt);
     const dz = Number.isFinite(t.alt) && Number.isFinite(hereAlt) ? Math.round(t.alt - hereAlt) : null;
@@ -452,17 +480,18 @@
     map = state.map;
     danger = store.get('danger', null); leeOn = store.get('leeOn', true);
     setupWorker();
-    document.querySelectorAll('#drawer [data-x]').forEach(b => b.onclick = () => {
-      if (b.dataset.x === 'eco') { setEco(!eco); return; }
-      if (b.dataset.x === 'compass') openCompass();
-    });
+    document.querySelectorAll('#drawer [data-x]').forEach(b => b.onclick = () => { if (b.dataset.x === 'eco') setEco(!eco); });
     $('#lvRec').onclick = () => { if (rec) stopRec(); };
+    $('#mapCompass').onclick = openCompass;
     const ready = () => {
       addDangerLayer();
       map.addSource('track', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({ id: 'track', type: 'line', source: 'track', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#e3003c', 'line-width': 4, 'line-opacity': 0.9 } });
       map.addSource('compass', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({ id: 'compass', type: 'line', source: 'compass', paint: { 'line-color': '#0a7cff', 'line-width': 3, 'line-dasharray': [1.5, 1.5] } });
+      const needleMap = $('#mapCompass .mc-needle');
+      const turn = () => { needleMap.style.transform = `rotate(${-map.getBearing()}deg)`; };
+      map.on('rotate', turn); turn();
       if (store.get('dangerOn', false)) setDangerVisible(true, true);
       if (store.get('eco', false)) setEco(true, true);
       resumeRec();

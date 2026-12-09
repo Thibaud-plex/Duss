@@ -54,6 +54,10 @@
   <button id="btnLocate" class="mini" aria-label="Ma position"><span data-ico="locate" data-size="22"></span></button>
   <button id="btnFull" class="mini" aria-label="Carte en plein écran"><span data-ico="expand" data-size="20"></span></button>
 </div>
+<!-- Petite boussole (coin haut droit de la carte) : tourne avec la carte, ouvre la boussole -->
+<button id="mapCompass" class="mini" aria-label="Boussole">
+  <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><g class="mc-needle"><path d="M20 4 24.5 20h-9z" fill="#e3003c"/><path d="M15.5 20h9L20 36z" fill="#8a96a3"/><circle cx="20" cy="20" r="2.4" fill="#fff"/></g></svg>
+</button>
 <div id="slopeLegend" class="legend hidden">
   <span><i style="background:#f2e600"></i>30°</span><span><i style="background:#ff8c00"></i>35°</span><span><i style="background:#e3001b"></i>40°</span><span><i style="background:#b0369f"></i>45°+</span>
 </div>
@@ -121,7 +125,6 @@
     <button data-go="avalanches"><span data-ico="avalanche"></span><span>Avalanches<small>niveau du jour, bulletin officiel</small></span></button>
     <button data-go="forfaits"><span data-ico="ticket"></span><span>Forfaits<small>prix publics de la saison</small></span></button>
     <button data-go="carnet"><span data-ico="book"></span><span>Carnet de sorties<small>traces GPS, notes, souvenirs</small></span></button>
-    <button data-x="compass"><span data-ico="compass"></span><span>Boussole<small>retour vers une remontée ou une station</small></span></button>
     <button data-x="eco" id="ecoBtn" aria-pressed="false"><span data-ico="battery"></span><span>Économie de batterie<small id="ecoSub">désactivée</small></span></button>
   </nav>
   <button class="dsos" data-go="position"><span data-ico="sos" data-size="28"></span><span>SOS<small>112 et ma position</small></span></button>

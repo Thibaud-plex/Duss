@@ -491,3 +491,35 @@ input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(10,124,255
 body.fs #liveBar { top: auto; bottom: calc(var(--safe-b) + 34px); }
 #liveBar .lv-sub { flex-wrap: wrap; } #liveBar .lv-sub > * { white-space: nowrap; }
 #liveBar:not(.hidden) ~ #hint { display: none; }
+
+/* ================================================================
+   Petite boussole de la carte + nouveau cadran
+   ================================================================ */
+#mapCompass { position: absolute; z-index: 6; right: 10px; top: calc(var(--safe-t) + 84px); width: 46px; height: 46px; border-radius: 50%;
+  background: var(--sheen), var(--glass); display: grid; place-items: center; }
+#mapCompass .mc-needle { transform-origin: 20px 20px; transition: transform .1s linear; }
+body.fs #mapCompass { top: calc(var(--safe-t) + 10px); }
+/* Les légendes passent sous la boussole */
+#slopeLegend { top: calc(var(--safe-t) + 140px); }
+#dangerLegend { top: calc(var(--safe-t) + 140px); }
+#slopeLegend:not(.hidden) ~ #dangerLegend { top: calc(var(--safe-t) + 262px); }
+body.fs #slopeLegend, body.fs #dangerLegend { top: calc(var(--safe-t) + 66px); }
+body.fs #slopeLegend:not(.hidden) ~ #dangerLegend { top: calc(var(--safe-t) + 188px); }
+
+.cmp-dial { width: 168px; height: 168px; padding: 4px; background: var(--sheen), rgba(255,255,255,.7); }
+.cmp-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cmp-ring { fill: rgba(255,255,255,.55); stroke: rgba(16,26,38,.10); stroke-width: 1; }
+.cmp-rot { transform-box: view-box; transform-origin: 80px 80px; transition: transform .25s ease-out; }
+.tk { stroke: rgba(16,26,38,.28); stroke-width: 1.2; stroke-linecap: round; }
+.tk-M { stroke: rgba(16,26,38,.7); stroke-width: 2.2; stroke-linecap: round; }
+.cmp-svg text { font: 600 13px -apple-system, "SF Pro Text", Roboto, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.cmp-svg .lb { fill: rgba(16,26,38,.55); }
+.cmp-svg .lb-N { fill: #e3003c; font-weight: 700; font-size: 15px; }
+.cmp-index { fill: var(--ink); }
+.nd-f { fill: var(--sel); } .nd-fs { fill: #0062cc; }
+.nd-b { fill: rgba(16,26,38,.22); }
+.nd-c { fill: #fff; stroke: rgba(16,26,38,.15); } .nd-c2 { fill: var(--sel); }
+.cmp-dial.ok .nd-f { fill: #16a34a; } .cmp-dial.ok .nd-fs { fill: #12803b; } .cmp-dial.ok .nd-c2 { fill: #16a34a; }
+.cmp-dial.ok { box-shadow: var(--rim), 0 0 0 3px rgba(22,163,74,.35), var(--lift); }
+.cmp-ok { margin: 0 0 6px; font-weight: 600; color: #15803d; }
+@media (prefers-reduced-motion: reduce) { .cmp-rot, #mapCompass .mc-needle { transition: none; } }
