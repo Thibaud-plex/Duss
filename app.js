@@ -902,10 +902,24 @@
   function renderMeteo() {
     const body = $('#meteoBody');
     const src = store.get('wxSrc', 'sf');
-    body.innerHTML = `<div class="seg" id="wxSrcSeg"><button data-src="sf" class="${src === 'sf' ? 'on' : ''}">Snow-Forecast</button><button data-src="mf" class="${src === 'mf' ? 'on' : ''}">Météo-France</button></div><div id="meteoInner"></div>`;
+    body.innerHTML = `<div class="seg" id="wxSrcSeg"><button data-src="sf" class="${src === 'sf' ? 'on' : ''}">Snow-Forecast</button><button data-src="mf" class="${src === 'mf' ? 'on' : ''}">Météo-France</button></div><div id="meteoInner"></div>${webcamsCard()}`;
     body.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { store.set('wxSrc', b.dataset.src); renderMeteo(); });
     if (src === 'mf') return renderMeteoMF();
     renderMeteoSF();
+  }
+  // Webcams officielles des 3 Vallées (pages du site les3vallees.com), pour voir la visibilité réelle là-haut
+  const CAMS = [
+    ['Courchevel · La Tania', 'courchevel', 'Courchevel'], ['Méribel', 'meribel', 'Meribel'], ['Brides-les-Bains', 'brides-les-bains', ''],
+    ['Saint-Martin', 'saint-martin-de-belleville', 'St-Martin-de-Belleville'], ['Les Menuires', 'les-menuires', 'Les-Menuires'],
+    ['Val Thorens', 'val-thorens', 'Val-Thorens'], ['Orelle', 'orelle', 'Orelle']
+  ];
+  function webcamsCard() {
+    const near = sfNearest() === 'La-Tania' ? 'Courchevel' : sfNearest();
+    return `<div class="card"><h3>📷 Webcams en direct</h3>
+      <p class="small muted">Pour voir la visibilité réelle en haut avant de monter : brouillard, vent, jour blanc.</p>
+      <div class="camgrid">${CAMS.map(([t, slug, sf]) => `<a class="fchip ${sf === near ? 'sel' : ''}" href="https://www.les3vallees.com/en/live/webcams/${slug}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>
+      <a class="btn secondary block" href="https://www.les3vallees.com/en/live/webcams" target="_blank" rel="noopener">Toutes les webcams des 3 Vallées</a>
+      <p class="muted small">Images du site officiel Les 3 Vallées.</p></div>`;
   }
   function renderMeteoSF() {
     const box = $('#meteoInner');
