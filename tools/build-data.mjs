@@ -43,6 +43,14 @@ async function getJSON(url, opts, ms) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Refuges, cabanes et gîtes de refuges.info (licence CC BY-SA : « © Les contributeurs de Refuges.info »)
+async function refuges() {
+  const b = L.BBOX;
+  const url = `https://www.refuges.info/api/bbox?bbox=${b.west},${b.south},${b.east},${b.north}&type_points=cabane,refuge,gite&nb_points=all&detail=complet&format=geojson&format_texte=texte`;
+  console.log('refuges.info :', url);
+  return getJSON(url, {}, 120000);
+}
+
 // Les serveurs OpenStreetMap publics sont souvent saturés : on essaie chacun, puis on recommence
 // jusqu'à 4 fois en attendant de plus en plus longtemps (environ 6 minutes au total).
 async function osm(maxRounds) {
@@ -109,7 +117,16 @@ else if (existsSync(manual)) {
   catch (e) { console.log('Utilisation du fichier tools/overpass.json'); raw = await readJSON(manual); }
 } else raw = await osm();
 const d = L.osmToGeoJSON(raw);
-const marks = L.landmarksFrom(raw);
+let marks = L.landmarksFrom(raw);
+// refuges.info : en ligne, sinon fichier téléchargé à la main (tools/refuges.json)
+let ri = null;
+try { ri = await refuges(); } catch (e) {
+  console.warn('  refuges.info indisponible :', e.message);
+  const f = path.join(ROOT, 'tools', 'refuges.json');
+  if (existsSync(f)) { console.log('  utilisation de tools/refuges.json'); ri = await readJSON(f); }
+}
+let nRi = 0;
+if (ri && ri.features) { const huts = L.refugesFrom(ri); nRi = huts.features.length; marks = L.mergeLandmarks(marks, huts); console.log(`  ${nRi} refuges, cabanes et gîtes ajoutés`); }
 const hull = L.domainFrom(d);
 L.enrich(d, hull ? L.bufferHull(hull, 2500) : null);
 let rt = null;
@@ -125,7 +142,7 @@ if (rt) await save('routes.geojson', rt);
 if (hull) await save('domain.json', L.roundCoords(hull));
 await save('meta.json', {
   built: new Date().toISOString(),
-  counts: { pistes: d.pistes.features.length, lifts: d.lifts.features.length, freeride: d.freeride.features.length, peaks: d.peaks.features.length, landmarks: marks.features.length, routes: rt ? rt.features.length : 0 },
+  counts: { pistes: d.pistes.features.length, lifts: d.lifts.features.length, freeride: d.freeride.features.length, peaks: d.peaks.features.length, landmarks: marks.features.length, refuges: nRi, routes: rt ? rt.features.length : 0 },
   routes: !!rt,
   landmarks: marks.features.length > 0
 });
