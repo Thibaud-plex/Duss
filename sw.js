@@ -1,5 +1,5 @@
 /* Service worker : appli disponible hors-ligne + cache des morceaux de carte */
-const SHELL = '3v-shell-v16';
+const SHELL = '3v-shell-v17';
 const TILES = '3v-tiles';
 const API = '3v-api';
 const DATA = '3v-donnees';
