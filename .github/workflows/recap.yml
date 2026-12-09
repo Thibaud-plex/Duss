@@ -1,0 +1,22 @@
+name: Récap du soir
+
+# Envoie chaque soir (de décembre à avril, vers 17 h 20) la météo de demain en notification (ntfy).
+# Réglage : secret NTFY_TOPIC (voir LISEZMOI). Lancement à la main : Actions › Récap du soir › Run workflow.
+on:
+  schedule:
+    - cron: '20 16 * 12,1,2,3,4 *'
+  workflow_dispatch:
+
+jobs:
+  recap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Envoyer le récap
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DUSS_URL: ${{ vars.DUSS_URL }}
+        run: node tools/recap.mjs
