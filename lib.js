@@ -132,8 +132,8 @@
   };
 
   // ---------- Points de repère
-  L.MARK_LABEL = { lac: 'Lac', refuge: 'Refuge', gite: 'Gîte', abri: 'Abri', col: 'Col', belvedere: 'Point de vue', notable: 'Lieu notable' };
-  L.MARK_COLOR = { lac: '#2b7bd6', refuge: '#8a5a2b', gite: '#c08a3e', abri: '#5b6675', col: '#7c3aed', belvedere: '#0f766e', notable: '#c2410c' };
+  L.MARK_LABEL = { lac: 'Lac', refuge: 'Refuge', cabane: 'Cabane', gite: 'Gîte', abri: 'Abri', col: 'Col', belvedere: 'Point de vue', notable: 'Lieu notable' };
+  L.MARK_COLOR = { lac: '#2b7bd6', refuge: '#8a5a2b', cabane: '#b45309', gite: '#c08a3e', abri: '#5b6675', col: '#7c3aed', belvedere: '#0f766e', notable: '#c2410c' };
   L.markCat = function (t) {
     if (t.natural === 'water' && !/^(river|stream|canal|wastewater|ditch)$/.test(t.water || '')) return 'lac';
     if (t.tourism === 'alpine_hut' || t.tourism === 'wilderness_hut') return 'refuge';
@@ -154,6 +154,50 @@
     if (t.tourism === 'alpine_hut') return 'Refuge gardé';
     return null;
   };
+  // ---------- refuges.info (données CC BY-SA « © Les contributeurs de Refuges.info »)
+  const v = o => (o && typeof o === 'object' ? o.valeur : o);
+  const cut = (t, n) => { t = String(t || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim(); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; };
+  L.refugesFrom = function (json) {
+    const out = [];
+    for (const f of (json && json.features) || []) {
+      const p = f.properties || {}, c = f.geometry && f.geometry.coordinates;
+      if (!c) continue;
+      const t = String(v(p.type) || '').toLowerCase();
+      const cat = /refuge gard/.test(t) ? 'refuge' : /cabane/.test(t) ? 'cabane' : /g[iî]te/.test(t) ? 'gite' : null;
+      if (!cat) continue;
+      const ic = p.info_comp || {};
+      const yes = k => { const x = v(ic[k]); return x && /^(oui|1|true)/i.test(String(x)); };
+      const eq = [['poele', 'poêle'], ['cheminee', 'cheminée'], ['couvertures', 'couvertures'], ['latrines', 'latrines'], ['eau', 'eau à proximité'], ['bois', 'bois à proximité']]
+        .filter(([k]) => yes(k)).map(x => x[1]);
+      if (yes('manque_un_mur')) eq.push('il manque un mur');
+      const matelas = ic.places_matelas && (ic.places_matelas.nb || v(ic.places_matelas));
+      const alt = parseInt(p.coord && p.coord.alt, 10), places = parseInt(v(p.places), 10);
+      const site = ic.site_officiel && (ic.site_officiel.url || v(ic.site_officiel));
+      out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: L.roundCoords([+c[0], +c[1]]) },
+        properties: { id: 'ri' + p.id, kind: 'landmark', src: 'ri', cat, name: p.nom || L.MARK_LABEL[cat], named: true,
+          sub: cat === 'refuge' ? 'Refuge gardé' : cat === 'cabane' ? 'Cabane non gardée' : 'Gîte d’étape',
+          ele: Number.isFinite(alt) ? alt : null, beds: Number.isFinite(places) && places > 0 ? places : null,
+          etat: cut(v(p.etat), 80) || null, eq: eq.join(', ') || null, matelas: matelas && !/sans/i.test(String(matelas)) ? String(matelas) : null,
+          acces: cut(v(p.acces), 700) || null, remarque: cut(v(p.remarque), 700) || null, proprio: cut(v(p.proprio), 300) || null,
+          web: site && /^https?:/.test(site) ? site : null, url: p.lien || ('https://www.refuges.info/point/' + p.id),
+          sector: L.sector(+c[0], +c[1]) } });
+    }
+    return { type: 'FeatureCollection', features: out };
+  };
+  // Fusion : un refuge présent dans les deux sources n'apparaît qu'une fois (on garde la fiche refuges.info, plus riche)
+  L.mergeLandmarks = function (osm, ri) {
+    const huts = ri.features;
+    const keep = osm.features.filter(f => {
+      if (!/^(refuge|abri|gite|cabane)$/.test(f.properties.cat)) return true;
+      const twin = huts.find(h => L.haversine(h.geometry.coordinates, f.geometry.coordinates) < 150);
+      if (!twin) return true;
+      if (!twin.properties.web && f.properties.web) twin.properties.web = f.properties.web;
+      if (!twin.properties.phone && f.properties.phone) twin.properties.phone = f.properties.phone;
+      return false;
+    });
+    return { type: 'FeatureCollection', features: keep.concat(huts) };
+  };
+
   L.landmarksFrom = function (json) {
     const out = [], seen = new Set();
     for (const el of (json && json.elements) || []) {

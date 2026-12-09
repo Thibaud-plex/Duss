@@ -473,6 +473,7 @@ label.lee input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent
 
 /* Menu : couleurs des nouvelles rubriques */
 .dnav button[data-go=carnet] > span:first-child { background: #0f766e; }
+.dnav button[data-go=guide] > span:first-child { background: #1a8a4a; }
 .dnav button[data-x=compass] > span:first-child { background: #475569; }
 .dnav button[data-x=eco] > span:first-child { background: #9aa6b2; }
 .dnav button[data-x=eco].on > span:first-child { background: #16a34a; }
@@ -526,3 +527,32 @@ body.fs #slopeLegend:not(.hidden) ~ #dangerLegend { top: calc(var(--safe-t) + 18
 
 /* Boussole : rotation pilotée image par image (lissée), sans animation CSS qui ferait des sauts */
 .cmp-rot { transition: none; will-change: transform; }
+
+/* ------------------------------------------------------------------ Guide du hors-piste */
+.gnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.gnav .fchip { font-size: 13px; }
+.gsec { padding: 0; overflow: hidden; }
+.gsec > summary { list-style: none; cursor: pointer; padding: 12px 14px; }
+.gsec > summary::-webkit-details-marker { display: none; }
+.gsec > summary h3 { margin: 0; flex: 1; }
+.gsec > summary::after { content: '›'; font-size: 22px; color: var(--muted); transition: transform .2s; }
+.gsec[open] > summary::after { transform: rotate(90deg); }
+.gbody { padding: 0 14px 12px; }
+.gbody h4 { margin: 14px 0 4px; font-size: 15px; }
+.gbody ul { padding-left: 20px; margin: 6px 0; } .gbody li { margin: 5px 0; line-height: 1.4; }
+.gbody p { line-height: 1.45; }
+.card.iti, .card.mini-card { background: var(--glass-inner, rgba(255,255,255,.55)); box-shadow: none; margin: 10px 0; }
+.card.iti h3 { font-size: 17px; margin-bottom: 6px; }
+.row-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.row-tags .tag { margin: 0; }
+.tag.sec { background: #1a8a4a; } .tag.nonsec { background: #b45309; } .tag.plain { background: rgba(20,32,46,.08); color: var(--ink); font-weight: 500; }
+.lvl { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.lvl i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin: 6px 0 8px; text-align: center; }
+.facts div { background: rgba(255,255,255,.6); border-radius: 12px; padding: 6px 4px; }
+.facts b { display: block; font-size: 14px; } .facts span { font-size: 12px; color: var(--muted); }
+.fitem { border-top: 1px solid rgba(20,32,46,.08); padding: 8px 0; } .fitem p { margin: 3px 0; }
+.risk-row { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; } .risk-row p { margin: 2px 0 0; }
+.rk { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; }
+dl.lex dt { font-weight: 700; margin-top: 10px; } dl.lex dd { margin: 2px 0 0; font-size: 14px; line-height: 1.4; }
+ul.links a { color: var(--sel, #0a7cff); }

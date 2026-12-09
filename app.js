@@ -455,21 +455,33 @@
 
   // ------------------------------------------------------------------ Fiche d'un point de repère
   function showLandmark(f) {
-    const p = f.properties, c = f.geometry.coordinates;
+    // Fiche complète (les longs textes de refuges.info sont dans la copie en mémoire)
+    const full = state.landmarks && state.landmarks.features.find(x => x.properties.id === f.properties.id);
+    const p = full ? full.properties : f.properties, c = (full || f).geometry.coordinates;
+    const ok = x => x != null && x !== 'null' && x !== '';
     const color = L.MARK_COLOR[p.cat] || '#5b6675';
-    const ele = p.ele != null && p.ele !== 'null' ? +p.ele : null;
+    const ele = ok(p.ele) ? +p.ele : null;
     state.selected = p.id;
+    const para = t => esc(t).replace(/\n{2,}/g, '</p><p class="small">').replace(/\n/g, '<br>');
     let warn = '';
-    if (p.cat === 'refuge') warn = '<p class="note">En hiver, beaucoup de refuges sont fermés : seul le local d’hiver (sommaire, sans gardien) reste ouvert. Appelle avant de compter dessus.</p>';
+    if (p.cat === 'refuge' || p.cat === 'gite') warn = '<p class="note">En hiver, beaucoup de refuges sont fermés ou ouverts seulement certains jours : appelle avant de compter dessus (repas, nuit).</p>';
+    if (p.cat === 'cabane') warn = '<p class="note">Cabane non gardée : personne sur place, équipement variable. Utile comme abri en cas de pépin, à ne pas prévoir comme seul hébergement sans info récente.</p>';
     if (p.cat === 'abri') warn = '<p class="note">Un abri dépanne pour s’abriter du vent, pas pour passer la nuit en hiver.</p>';
     if (p.cat === 'lac') warn = '<p class="note red">Ne jamais traverser un lac gelé : l’épaisseur de la glace est impossible à juger sous la neige.</p>';
+    const ri = p.src === 'ri';
     openSheet(`<h2>${esc(p.name)}</h2>
-      <span class="tag" style="background:${color}">${esc(p.sub || L.MARK_LABEL[p.cat] || 'Repère')}</span>
-      <div class="stats">${ele ? statBox(ele.toLocaleString('fr-FR') + ' m', 'Altitude') : ''}${p.beds && p.beds !== 'null' ? statBox(esc(p.beds), 'Places') : ''}</div>
-      ${p.phone && p.phone !== 'null' ? `<a class="btn secondary block" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">${window.I3V.svg('chat', 20)} Appeler ${esc(p.phone)}</a>` : ''}
-      ${p.web && p.web !== 'null' ? `<a class="btn secondary block" href="${esc(p.web)}" target="_blank" rel="noopener">Site internet</a>` : ''}
+      <span class="tag" style="background:${color}">${esc(p.sub || L.MARK_LABEL[p.cat] || 'Repère')}</span>${ri && ok(p.etat) ? ` <span class="tag" style="background:#475569">${esc(p.etat)}</span>` : ''}
+      <div class="stats">${ele ? statBox(ele.toLocaleString('fr-FR') + ' m', 'Altitude') : ''}${ok(p.beds) ? statBox(esc(p.beds), 'Places') : ''}${ok(p.matelas) ? statBox(esc(p.matelas), 'Matelas') : ''}</div>
+      ${ok(p.eq) ? `<p><b>Équipement signalé :</b> ${esc(p.eq)}.</p>` : ''}
       ${warn}
-      <button class="btn block" id="markHere">${window.I3V.svg('pin', 20)} Pente et altitude à cet endroit</button>`);
+      ${ok(p.acces) ? `<h3 class="sec">Accès</h3><p class="small">${para(p.acces)}</p>` : ''}
+      ${ok(p.remarque) ? `<h3 class="sec">Remarques</h3><p class="small">${para(p.remarque)}</p>` : ''}
+      ${ok(p.proprio) ? `<h3 class="sec">Gestion, contact</h3><p class="small">${para(p.proprio)}</p>` : ''}
+      ${ok(p.phone) ? `<a class="btn secondary block" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">${window.I3V.svg('phone', 20)} Appeler ${esc(p.phone)}</a>` : ''}
+      ${ok(p.web) ? `<a class="btn secondary block" href="${esc(p.web)}" target="_blank" rel="noopener">Site officiel</a>` : ''}
+      ${ri ? `<a class="btn secondary block" href="${esc(p.url)}" target="_blank" rel="noopener">Fiche complète et avis sur refuges.info</a>
+        <p class="muted small">Infos : © Les contributeurs de Refuges.info (licence CC BY-SA). Les textes peuvent dater : vérifie sur la fiche avant de partir.</p>` : ''}
+      <button class="btn block" id="markHere">${window.I3V.svg('pin', 20)} Pente et altitude à cet endroit</button>`, ri && (ok(p.acces) || ok(p.remarque)));
     $('#markHere').onclick = () => showPoint([c[0], c[1]]);
   }
 
@@ -1276,6 +1288,7 @@
     if (name === 'forfaits') renderForfaits();
     if (name === 'position') renderPosition();
     if (name === 'carnet' && window.X3V) window.X3V.renderCarnet();
+    if (name === 'guide' && window.G3V && !body.dataset.done) { window.G3V.render(body, { state, toast, openTab, elevations, showPoint }); body.dataset.done = '1'; }
     if (name === 'alertes') {
       $('#alertesTitle').innerHTML = window.I3V.svg(ava ? 'avalanche' : 'alert') + (ava ? 'Avalanches' : 'Alertes');
       renderAlertes();

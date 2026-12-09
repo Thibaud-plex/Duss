@@ -99,6 +99,11 @@
   <div class="panel-body" id="carnetBody"></div>
   <button class="back" data-close>← Retour à la carte</button>
 </section>
+<section id="panel-guide" class="panel hidden">
+  <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2><span data-ico="compass"></span>Guide du hors-piste</h2></header>
+  <div class="panel-body" id="guideBody"></div>
+  <button class="back" data-close>← Retour à la carte</button>
+</section>
 <section id="panel-position" class="panel hidden">
   <header><button class="pback" data-close aria-label="Retour à la carte"><span data-ico="back"></span></button><h2><span data-ico="sos"></span>SOS et position</h2></header>
   <div class="panel-body" id="positionBody"></div>
@@ -123,6 +128,7 @@
   <nav class="dnav">
     <button data-go="alertes"><span data-ico="alert"></span><span>Alertes<small>vent, neige, visibilité, sorties récentes</small></span></button>
     <button data-go="avalanches"><span data-ico="avalanche"></span><span>Avalanches<small>niveau du jour, bulletin officiel</small></span></button>
+    <button data-go="guide"><span data-ico="compass"></span><span>Guide du hors-piste<small>itinéraires, bulletin, que faire</small></span></button>
     <button data-go="forfaits"><span data-ico="ticket"></span><span>Forfaits<small>prix publics de la saison</small></span></button>
     <button data-go="carnet"><span data-ico="book"></span><span>Carnet de sorties<small>traces GPS, notes, souvenirs</small></span></button>
     <button data-x="eco" id="ecoBtn" aria-pressed="false"><span data-ico="battery"></span><span>Économie de batterie<small id="ecoSub">désactivée</small></span></button>
@@ -139,6 +145,7 @@
 <script src="lib.js"></script>
 <script src="filters.js"></script>
 <script src="extras.js"></script>
+<script src="guide.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

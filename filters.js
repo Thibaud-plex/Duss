@@ -8,7 +8,7 @@
   F.SECTORS = [['courchevel', 'Courchevel'], ['meribel', 'Méribel'], ['belleville', 'Menuires / St-Martin'], ['valthorens', 'Val Thorens'], ['orelle', 'Orelle']];
   F.DIFFS = [['verte', 'Vertes', '#1e9e4a'], ['bleue', 'Bleues', '#1f6feb'], ['rouge', 'Rouges', '#e3261b'], ['noire', 'Noires', '#111111']];
   F.LIFTS = [['grosse', 'Téléphériques, télécabines'], ['siege', 'Télésièges'], ['teleski', 'Téléskis'], ['debutant', 'Tapis débutants']];
-  F.MARKS = [['lac', 'Lacs', '#2b7bd6'], ['refuge', 'Refuges', '#8a5a2b'], ['gite', 'Gîtes', '#c08a3e'], ['abri', 'Abris', '#5b6675'],
+  F.MARKS = [['lac', 'Lacs', '#2b7bd6'], ['refuge', 'Refuges gardés', '#8a5a2b'], ['cabane', 'Cabanes', '#b45309'], ['gite', 'Gîtes', '#c08a3e'], ['abri', 'Abris', '#5b6675'],
     ['col', 'Cols', '#7c3aed'], ['belvedere', 'Points de vue', '#0f766e'], ['notable', 'Lieux notables', '#c2410c']];
   F.RATING_TXT = { 1: '1 — facile', 2: '2 — peu difficile', 3: '3 — assez difficile', 4: '4 — difficile', 5: '5 — tout' };
 
@@ -16,7 +16,7 @@
     sectors: F.SECTORS.map(s => s[0]),
     diff: ['verte', 'bleue', 'rouge', 'noire'],
     lifts: ['grosse', 'siege', 'teleski'],
-    marks: ['lac', 'refuge', 'abri', 'col'],   // points de repère affichés
+    marks: ['lac', 'refuge', 'cabane', 'abri', 'col'],   // points de repère affichés
     freeride: true,          // tracés hors-piste OpenStreetMap
     routesMax: 5,            // cotation ski max des itinéraires Camptocamp (0 = masqués)
     peaks: 10,               // nombre de sommets nommés (0 = aucun)
@@ -25,17 +25,19 @@
 
   F.PRESETS = {
     tout: { label: 'Tout', sub: 'tout afficher', apply: f => Object.assign(f, F.defaults(), { lifts: ['grosse', 'siege', 'teleski', 'debutant'], marks: F.MARKS.map(m => m[0]), peaks: 20 }) },
-    epure: { label: 'Épuré', sub: 'l’essentiel pour se repérer', apply: f => Object.assign(f, { diff: ['bleue', 'rouge', 'noire'], lifts: ['grosse', 'siege'], marks: ['lac', 'refuge'], freeride: false, routesMax: 0, peaks: 6 }) },
-    horspiste: { label: 'Hors-piste', sub: 'itinéraires + remontées', apply: f => Object.assign(f, { diff: [], lifts: ['grosse', 'siege'], marks: ['lac', 'refuge', 'abri', 'col'], freeride: true, routesMax: 5, peaks: 12 }) }
+    epure: { label: 'Épuré', sub: 'l’essentiel pour se repérer', apply: f => Object.assign(f, { diff: ['bleue', 'rouge', 'noire'], lifts: ['grosse', 'siege'], marks: ['lac', 'refuge', 'cabane'], freeride: false, routesMax: 0, peaks: 6 }) },
+    horspiste: { label: 'Hors-piste', sub: 'itinéraires + remontées', apply: f => Object.assign(f, { diff: [], lifts: ['grosse', 'siege'], marks: ['lac', 'refuge', 'cabane', 'abri', 'col'], freeride: true, routesMax: 5, peaks: 12 }) }
   };
 
   // Lecture d'un réglage enregistré, en complétant ce qui manque
   F.load = saved => {
     const f = Object.assign(F.defaults(), saved || {});
     if (!Array.isArray(f.sectors) || !f.sectors.length) f.sectors = F.defaults().sectors;
+    if (saved && !saved.v2) { if (!f.marks.includes('cabane')) f.marks.push('cabane'); } // nouvelle catégorie : affichée par défaut
+    f.v2 = true;
     return f;
   };
-  F.isDefault = f => JSON.stringify(F.load(f)) === JSON.stringify(F.defaults());
+  F.isDefault = f => { const a = Object.assign({}, F.load(f)), b = F.defaults(); delete a.v2; delete b.v2; return JSON.stringify(a) === JSON.stringify(b); };
 
   const inList = (prop, list) => ['in', ['get', prop], ['literal', list]];
   // Expressions MapLibre (évaluées par la carte elle-même : aucun rechargement des données)

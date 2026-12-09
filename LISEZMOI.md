@@ -32,6 +32,12 @@ Tant que le dossier `data` n'existe pas, l'appli utilise l'ancienne méthode, pl
 3. envoie-le dans le dossier `tools` du dépôt (Add file › Upload files, en étant dans le dossier `tools`) ;
 4. relance l'action : elle utilisera ce fichier au lieu d'interroger les serveurs.
 
+**Refuges et cabanes (refuges.info)** : l'action les récupère toute seule. Si le journal de l'action affiche « refuges.info indisponible » :
+1. ouvre cette adresse dans ton navigateur (un fichier s'affiche ou se télécharge) :
+   https://www.refuges.info/api/bbox?bbox=6.43,45.19,6.72,45.47&type_points=cabane,refuge,gite&nb_points=all&detail=complet&format=geojson&format_texte=texte
+2. enregistre-le sous le nom `refuges.json` (clic droit › Enregistrer sous) ;
+3. envoie-le dans le dossier `tools` du dépôt, puis relance l'action.
+
 Si tu préfères le faire sur ton PC, installe Node.js, puis lance `node tools/build-data.mjs` dans le dossier de l'appli. Envoie ensuite le dossier `data` créé.
 
 ## 2. L'installer sur l'iPhone de ton frère
@@ -52,6 +58,9 @@ Si tu préfères le faire sur ton PC, installe Node.js, puis lance `node tools/b
 | Noms des sommets | OpenStreetMap |
 | Pistes et remontées | OpenStreetMap, figées chaque mois dans `data/` |
 | Itinéraires hors-piste et sorties récentes | Camptocamp (collaboratif) |
+| Refuges, cabanes, gîtes (places, équipement, accès) | refuges.info, licence CC BY-SA, « © Les contributeurs de Refuges.info » |
+| Guide du hors-piste (itinéraires, zones sécurisées) | fiches officielles Les 3 Vallées, résumées |
+| Secteurs cités par les skieurs | forums Camptocamp, Snow-fr et Skipass (messages de 2003 à 2005, à vérifier sur place) |
 | Météo | Open-Meteo, modèle AROME de Météo-France |
 | Risque avalanche | saisi à la main, ou automatique avec une clé gratuite Météo-France (Alertes › Réglage avancé) |
 | Prix des forfaits | relevés le 19/11/2026 sur les sites des stations, à mettre à jour dans `app.js` (bloc `PRICES`) |
@@ -75,6 +84,8 @@ Si la carte des pentes de l'IGN ne répond pas, l'appli calcule elle-même les p
 - **Pente en direct** : quand « Moi » est activé, un bandeau en bas à gauche donne la pente, l'orientation et l'altitude là où tu es. Il devient orange au-dessus de 30°, rouge au-dessus de 35°, et signale si tu es dans une zone du danger du jour. Il indique aussi le temps de jour restant, avec un rappel 1 h 30 avant le coucher du soleil.
 - **Boussole** (petite boussole en haut à droite de la carte, qui tourne avec la carte) : une aiguille vers la remontée la plus proche (sa gare du bas) ou vers la station la plus proche, avec la distance et le dénivelé. C'est une direction à vol d'oiseau, pas un chemin à suivre.
 - **Économie de batterie** : carte en 2D, moins de détails, écran assombri, GPS moins fréquent. Un point vert sur le logo indique qu'elle est activée.
+- **Guide du hors-piste** (menu) : zones sécurisées pour débuter, 11 itinéraires classiques avec un bouton « Voir le départ sur la carte », secteurs cités sur les forums, lecture du bulletin, bons réflexes, matériel et test DVA, conduite à tenir en cas d'avalanche, froid, règles et coût des secours, faune, lexique et liens.
+- **Refuges et cabanes** : touche un point sur la carte pour voir l'altitude, les places, l'équipement, l'accès et les remarques de refuges.info. Filtre « Cabanes » dans Filtres › Points de repère.
 - **Carnet de sorties** : enregistre la trace GPS d'une journée (distance, dénivelé, altitude max, risque du jour), avec une note. On peut revoir la trace sur la carte et l'exporter en GPX. Sur iPhone, l'enregistrement s'interrompt quand l'écran est verrouillé.
 
 ## 5. Pour modifier
