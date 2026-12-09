@@ -34,17 +34,6 @@ Tant que le dossier `data` n'existe pas, l'appli utilise l'ancienne méthode, pl
 
 Si tu préfères le faire sur ton PC, installe Node.js, puis lance `node tools/build-data.mjs` dans le dossier de l'appli. Envoie ensuite le dossier `data` créé.
 
-### Le récap du soir (notification, facultatif)
-
-Chaque soir de décembre à avril, vers 17 h 20, GitHub peut envoyer la météo du lendemain sur ton téléphone et sur celui de ton frère : neige, vent et pentes à plaques probables, températures, plus un rappel du bulletin avalanche. Ça passe par **ntfy**, un service de notifications gratuit, sans compte.
-
-1. Invente un nom de canal difficile à deviner, par exemple `duss-thibaud-7f3k9q`. Toute personne qui connaît ce nom peut lire les messages, mais ils ne contiennent que la météo.
-2. Sur GitHub, va dans **Settings › Secrets and variables › Actions**, puis **New repository secret**. Comme nom, tape `NTFY_TOPIC`. Comme valeur, colle ton nom de canal, puis clique sur **Add secret**.
-3. Sur chaque téléphone, installe l'appli **ntfy** (App Store ou Play Store). Appuie sur **+** et abonne-toi au même nom de canal.
-4. Pour tester, va dans l'onglet **Actions**, choisis **Récap du soir**, puis **Run workflow**. La notification arrive en moins d'une minute.
-
-Si GitHub ne voit aucune activité sur le dépôt pendant 60 jours, il met en pause les tâches programmées. La mise à jour mensuelle des pistes suffit en général à l'éviter.
-
 ## 2. L'installer sur l'iPhone de ton frère
 
 1. Ouvre l'adresse dans **Safari**. Chrome sur iPhone ne permet pas l'installation.
