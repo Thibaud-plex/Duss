@@ -203,13 +203,41 @@
 
   // ================================================================== 8. Boussole
   let heading = null, cmp = null;
+  // Lecture du cap, quelle que soit la façon de tenir le téléphone (à plat ou incliné devant soi).
+  // On prend la direction « vers l'avant » : le haut du téléphone quand il est à plat, son dos quand il est debout,
+  // en mélangeant les deux en douceur. Puis on lisse pour éviter que l'aiguille tremble.
+  let fx = null, fy = null, shown = null, raf = 0, lowAcc = false;
+  const D = Math.PI / 180;
+  function headingFrom(a, b, g) {
+    const sA = Math.sin(a * D), cA = Math.cos(a * D), sB = Math.sin(b * D), cB = Math.cos(b * D), sG = Math.sin(g * D), cG = Math.cos(g * D);
+    // Axe « haut du téléphone » et axe « dos du téléphone », projetés à l'horizontale (est, nord)
+    const yE = -cB * sA, yN = cB * cA;
+    const zE = -(cA * sG + sA * sB * cG), zN = -(sA * sG - cA * sB * cG);
+    const e = yE + zE, n = yN + zN;
+    if (Math.hypot(e, n) < 1e-3) return null;
+    return (Math.atan2(e, n) / D + 360) % 360;
+  }
   function onOrient(e) {
     let h = null;
-    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;          // iPhone
-    else if (e.absolute && typeof e.alpha === 'number') h = (360 - e.alpha) % 360;       // Android
+    if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {          // iPhone : cap déjà corrigé
+      h = e.webkitCompassHeading;
+      lowAcc = typeof e.webkitCompassAccuracy === 'number' && (e.webkitCompassAccuracy < 0 || e.webkitCompassAccuracy > 25);
+    } else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) {       // Android
+      h = e.beta != null && e.gamma != null ? headingFrom(e.alpha, e.beta, e.gamma) : (360 - e.alpha) % 360;
+    }
     if (h == null) return;
-    heading = h + (screen.orientation && screen.orientation.angle ? screen.orientation.angle : 0);
-    drawArrow();
+    h = (h + (screen.orientation && screen.orientation.angle ? screen.orientation.angle : 0)) % 360;
+    // Lissage (sur le cercle, pour ne pas mélanger 359° et 1°)
+    const x = Math.sin(h * D), y = Math.cos(h * D), k = 0.18;
+    if (fx == null) { fx = x; fy = y; } else { fx += (x - fx) * k; fy += (y - fy) * k; }
+    heading = (Math.atan2(fx, fy) / D + 360) % 360;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawArrow(); });
+  }
+  // Angle affiché « continu » : de 359° à 1°, l'aiguille avance de 2°, elle ne refait pas un tour dans l'autre sens
+  function unwrap(prev, next) {
+    if (prev == null) return next;
+    const d = ((next - prev) % 360 + 540) % 360 - 180;
+    return prev + d;
   }
   async function openCompass() {
     A.openTab('carte');
@@ -219,6 +247,7 @@
     window.addEventListener('deviceorientationabsolute', onOrient);
     window.addEventListener('deviceorientation', onOrient);
     if (cmp) closeCompass();
+    fx = fy = null; shown = null; heading = null;
     cmp = { mode: store.get('cmpMode', 'lift'), target: null, watch: null, pos: state.pos && Date.now() - state.pos.t < 120e3 ? state.pos : null };
     // Dès que la fiche de la boussole est fermée : on arrête le GPS de la boussole et on efface la ligne
     cmp.check = setInterval(() => { if (state.selected !== 'compass' || $('#sheet').classList.contains('hidden')) closeCompass(); }, 400);
@@ -304,15 +333,19 @@
     const brg = L.bearing(here, t.pt), d = L.haversine(here, t.pt);
     const rel = heading != null ? brg - heading : brg;
     const needle = $('#cmpNeedle'); if (!needle) return;
-    needle.style.transform = `rotate(${rel}deg)`;
-    $('#cmpDialG').style.transform = `rotate(${heading != null ? -heading : 0}deg)`;
+    shown = heading != null ? unwrap(shown, heading) : 0;
+    cmp.nd = unwrap(cmp.nd, brg - shown);
+    needle.style.transform = `rotate(${cmp.nd}deg)`;
+    $('#cmpDialG').style.transform = `rotate(${-shown}deg)`;
     const ahead = heading != null && Math.abs(((rel % 360) + 540) % 360 - 180) < 12;
     $('#cmpDial').classList.toggle('ok', ahead); $('#cmpOk').classList.toggle('hidden', !ahead);
     $('#cmpName').textContent = t.name;
     const hereAlt = Number.isFinite(cmp.pos.alt) && cmp.pos.alt ? cmp.pos.alt : (live && live.alt);
     const dz = Number.isFinite(t.alt) && Number.isFinite(hereAlt) ? Math.round(t.alt - hereAlt) : null;
     $('#cmpDist').textContent = `${km(d)} · cap ${Math.round(brg)}° (${L.cardinal(brg)})${dz != null ? ` · ${dz > 0 ? '+' : ''}${fr(dz)} m` : ''}`;
-    $('#cmpInfo').textContent = heading != null ? 'La flèche pointe vers la cible : tourne-toi jusqu’à ce qu’elle soit droite devant toi.' : 'Boussole du téléphone indisponible : la flèche indique le cap par rapport au nord (en haut).';
+    $('#cmpInfo').textContent = heading == null ? 'Boussole du téléphone indisponible : l’aiguille indique le cap par rapport au nord (en haut).'
+      : lowAcc ? 'Boussole imprécise : fais quelques « 8 » dans l’air avec le téléphone pour la recalibrer.'
+      : 'L’aiguille pointe vers la cible : tourne-toi jusqu’à ce qu’elle soit droite devant toi. Si elle est instable, éloigne-toi des objets métalliques et fais quelques « 8 » avec le téléphone.';
     if (map.getSource('compass')) map.getSource('compass').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [here, t.pt] }, properties: {} });
   }
 

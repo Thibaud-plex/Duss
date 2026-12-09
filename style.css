@@ -523,3 +523,6 @@ body.fs #slopeLegend:not(.hidden) ~ #dangerLegend { top: calc(var(--safe-t) + 18
 .cmp-dial.ok { box-shadow: var(--rim), 0 0 0 3px rgba(22,163,74,.35), var(--lift); }
 .cmp-ok { margin: 0 0 6px; font-weight: 600; color: #15803d; }
 @media (prefers-reduced-motion: reduce) { .cmp-rot, #mapCompass .mc-needle { transition: none; } }
+
+/* Boussole : rotation pilotée image par image (lissée), sans animation CSS qui ferait des sauts */
+.cmp-rot { transition: none; will-change: transform; }
