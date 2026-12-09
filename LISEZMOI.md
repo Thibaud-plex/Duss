@@ -61,7 +61,8 @@ Si tu préfères le faire sur ton PC, installe Node.js, puis lance `node tools/b
 | Refuges, cabanes, gîtes (places, équipement, accès) | refuges.info, licence CC BY-SA, « © Les contributeurs de Refuges.info » |
 | Guide du hors-piste (itinéraires, zones sécurisées) | fiches officielles Les 3 Vallées, résumées |
 | Secteurs cités par les skieurs | forums Camptocamp, Snow-fr et Skipass (messages de 2003 à 2005, à vérifier sur place) |
-| Météo | Open-Meteo, modèle AROME de Météo-France |
+| Météo (onglet par défaut) | widget gratuit de Snow-Forecast.com (le lien vers leur site doit rester visible) |
+| Météo (onglet Météo-France), tuile météo et alertes de sécurité | Open-Meteo, modèle AROME de Météo-France |
 | Risque avalanche | saisi à la main, ou automatique avec une clé gratuite Météo-France (Alertes › Réglage avancé) |
 | Prix des forfaits | relevés le 19/11/2026 sur les sites des stations, à mettre à jour dans `app.js` (bloc `PRICES`) |
 

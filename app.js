@@ -886,8 +886,52 @@
     return { lng: c.lng, lat: c.lat, label: 'Centre de la carte' };
   }
 
-  async function renderMeteo() {
+  // ------------------------------------------------------------------ Météo : Snow-Forecast (par défaut) ou Météo-France
+  // Snow-Forecast : widget gratuit du site (le lien vers snow-forecast.com doit rester visible, c'est leur condition).
+  const SF = [
+    ['Courchevel', 'Courchevel', 6.6347, 45.4153], ['La Tania', 'La-Tania', 6.5946, 45.4320], ['Méribel', 'Meribel', 6.5658, 45.3967],
+    ['Saint-Martin', 'St-Martin-de-Belleville', 6.5055, 45.3797], ['Les Menuires', 'Les-Menuires', 6.5373, 45.3236],
+    ['Val Thorens', 'Val-Thorens', 6.5800, 45.2979], ['Orelle', 'Orelle', 6.5306, 45.2148]
+  ];
+  const SF_ALT = [['top', 'Haut'], ['mid', 'Milieu'], ['bot', 'Bas']];
+  function sfNearest() {
+    const pl = wxPlace(); let best = SF[0], bd = Infinity;
+    SF.forEach(r => { const d = (r[2] - pl.lng) ** 2 + ((r[3] - pl.lat) * 1.4) ** 2; if (d < bd) { bd = d; best = r; } });
+    return best[1];
+  }
+  function renderMeteo() {
     const body = $('#meteoBody');
+    const src = store.get('wxSrc', 'sf');
+    body.innerHTML = `<div class="seg" id="wxSrcSeg"><button data-src="sf" class="${src === 'sf' ? 'on' : ''}">Snow-Forecast</button><button data-src="mf" class="${src === 'mf' ? 'on' : ''}">Météo-France</button></div><div id="meteoInner"></div>`;
+    body.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { store.set('wxSrc', b.dataset.src); renderMeteo(); });
+    if (src === 'mf') return renderMeteoMF();
+    renderMeteoSF();
+  }
+  function renderMeteoSF() {
+    const box = $('#meteoInner');
+    const slug = state.sfResort || sfNearest(), alt = store.get('sfAlt', 'mid');
+    const name = (SF.find(r => r[1] === slug) || SF[0])[0];
+    const page = `https://www.snow-forecast.com/resorts/${slug}/6day/${alt}`;
+    box.innerHTML = `<div class="card">
+        <div class="gnav">${SF.map(r => `<button class="fchip ${r[1] === slug ? 'sel' : ''}" data-sf="${r[1]}">${esc(r[0])}</button>`).join('')}</div>
+        <div class="seg small-seg">${SF_ALT.map(([k, t]) => `<button data-alt="${k}" class="${k === alt ? 'on' : ''}">${t}</button>`).join('')}</div>
+        ${navigator.onLine === false ? '<div class="note">Pas de réseau : Snow-Forecast a besoin d’internet. Les dernières prévisions enregistrées sont dans l’onglet Météo-France.</div>' : ''}
+        <div class="sfwrap" id="sfWrap"><iframe id="sfFrame" title="Prévisions Snow-Forecast ${esc(name)}" src="https://www.snow-forecast.com/resorts/${slug}/forecasts/feed/${alt}/m" width="469" height="324" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <p class="small" style="text-align:center"><a href="${page}" target="_blank" rel="noopener">Prévisions ${esc(name)} sur Snow-Forecast.com</a></p>
+        <a class="btn secondary block" href="${page}" target="_blank" rel="noopener">Ouvrir la prévision complète (6 jours)</a>
+      </div>
+      <div class="note blue small">Les alertes de sécurité de Duss (vent, plaques, jour blanc, neige fraîche) restent calculées avec Météo-France, à l’altitude exacte où tu te trouves : voir l’onglet Météo-France.</div>`;
+    const fit = () => { const w = $('#sfWrap'); if (!w) return; const k = Math.min(1, w.clientWidth / 469); const f = $('#sfFrame'); f.style.transform = `scale(${k})`; w.style.height = Math.ceil(324 * k) + 'px'; };
+    fit(); requestAnimationFrame(fit);
+    box.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { state.sfResort = b.dataset.sf; renderMeteoSF(); });
+    box.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => { store.set('sfAlt', b.dataset.alt); renderMeteoSF(); });
+    // la tuile météo et les alertes restent à jour en arrière-plan
+    const pl = wxPlace();
+    elevAt(pl.lng, pl.lat).catch(() => NaN).then(a => getWeather(pl.lng, pl.lat, a)).then(d => { state.wx = d; const s = wxSummary(d); state.wxSum = s; updateWxChip(d, s); if (window.X3V) window.X3V.onWeather(d, s); }).catch(() => {});
+  }
+
+  async function renderMeteoMF() {
+    const body = $('#meteoInner');
     const pl = wxPlace();
     body.innerHTML = '<p class="muted">Chargement des prévisions…</p>';
     const alt = await elevAt(pl.lng, pl.lat).catch(() => NaN);
